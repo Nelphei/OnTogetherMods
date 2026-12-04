@@ -82,12 +82,13 @@ The mods haven't been tested on a Mac yet. Mac keyboards use the F keys for brig
 | [Bubble Shell](#bubble-shell) | 0.1.0, pre-release | The ` key | A dev console that drops down from the top: type commands to teleport, sit, emote, look things up, play with silly looks and more | Only you |
 | [Soap Box](#soap-box) | 0.1.1, pre-release | Click the handheld icon | A tiny games console in a window: play little games (carts) on a pastel handheld, and make your own in its code editor | Only you (others see you playing a handheld without the mod) |
 | [Kitty Tarot](#kitty-tarot) | 0.2.0, pre-release | Click the moon cat icon | Tarot readings in a window with a deck of pastel cat cards: shuffle, wash and cut the deck, deal or pick your cards and turn them over | Only you |
+| [Room Hop](#room-hop) | 0.1.0, pre-release | Click the bunny icon | See the session list and your friends' sessions without leaving yours, hop straight to another one, follow a friend who hops, and keep favourite hosts | Only you |
 
 Every key can be changed in the mod's settings file (see [Settings](#settings)). The game itself uses no F keys. You don't need to remember them: every mod except Network Crash Fix also has an icon in the bottom-right corner of the screen (see [The icon row](#the-icon-row)).
 
 ### The icon row
 
-Each mod you've installed puts a small pixel-art icon in a row in the bottom-right corner: a camera for Photo Mode, two cheering friends for Emote Sync, a map pin for Teleport Spots, a palette for Name Designer, an ID card and pencil for Card Designer, a shirt for Outfit Slots, a desk for Desk Snap, someone sitting on a cloud for Focus Anywhere, music notes for Song Player, a picture for Trace Overlay, a speech bubble for Chat Range, a crossed-out eye for Quick Hide, a desk with rotors for Desk Swarm, a crown for Session Manager, a horned demon for Doom Together, two playing cards for Card Table, someone riding on a friend's head for Buddy Up, a shimmering soap bubble with a `>_` prompt for Bubble Shell, a pink handheld with bubbles rising off it for Soap Box and a purple cat face with a crescent moon for Kitty Tarot. Network Crash Fix has no icon, since it's always on.
+Each mod you've installed puts a small pixel-art icon in a row in the bottom-right corner: a camera for Photo Mode, two cheering friends for Emote Sync, a map pin for Teleport Spots, a palette for Name Designer, an ID card and pencil for Card Designer, a shirt for Outfit Slots, a desk for Desk Snap, someone sitting on a cloud for Focus Anywhere, music notes for Song Player, a picture for Trace Overlay, a speech bubble for Chat Range, a crossed-out eye for Quick Hide, a desk with rotors for Desk Swarm, a crown for Session Manager, a horned demon for Doom Together, two playing cards for Card Table, someone riding on a friend's head for Buddy Up, a shimmering soap bubble with a `>_` prompt for Bubble Shell, a pink handheld with bubbles rising off it for Soap Box, a purple cat face with a crescent moon for Kitty Tarot and a white bunny mid-hop for Room Hop. Network Crash Fix has no icon, since it's always on.
 
 - **Click** an icon to do what the mod's key does: open its window, start Photo Mode, or switch the mod on or off.
 - **Hover** over one to see its name, its key, and whether it's on.
@@ -129,6 +130,7 @@ The game has an eye button that hides its UI (top-right in the Normal window mod
 | Bubble Shell 0.1.0 | **Pre-release.** Opening it and its look work (the slide, the pixel font, the colours and the bubbles). The commands haven't all been tried yet. Outside the game, the commands' typing, aliases, binds, Tab completion, history and the animated commands were checked |
 | Soap Box 0.1.1 | **Pre-release.** The window, the handheld, Bubble Pop and the code editor work. The copy saved when you change Bubble Pop, renaming carts, opening the carts folder (done a new way in 0.1.1), jumping to an error's line and typing `{ } [ ]` with AltGr haven't all been tried yet. Outside the game, the editor's typing, selecting, undo and cart files were checked, and so were the guards that stop a runaway cart |
 | Kitty Tarot 0.2.0 | **Pre-release.** Not tried in the game yet. Outside the game, shuffling, washing, cutting, dealing, picking and saving were checked over thousands of random rounds (every card always there exactly once), and every card was drawn to a picture to check the art |
+| Room Hop 0.1.0 | **Pre-release.** The window and session list work. Hopping, the Friends tab, the notes, the Saved tab and the `rooms`, `hop`, `back` and `follow` commands for Bubble Shell aren't confirmed yet |
 
 The icon row's tray and arranging the row work, in every mod's newest version.
 
@@ -433,6 +435,7 @@ A dev console, like the ones in old PC games: press the **`** key (left of 1 on 
   - [Desk Snap](#desk-snap): `snap` lines your desk up now; `snap on`, `snap off`.
   - [Photo Mode](#photo-mode): `photo` starts or ends it, `photo shot` takes a photo.
   - [Song Player](#song-player): `song` lists your songs, `song <name>` plays one at your instrument, `song stop`.
+  - [Room Hop](#room-hop): `rooms` lists the open sessions (`rooms friends`, `rooms cozy`), `hop 3` or `hop <name>` hops to one after `hop yes`, `back`, `follow`.
 
 Only you need the mod. In the settings file, `ConsoleKey` is the key that opens it, `Height` is how far down it drops, `Opacity` how dark it is, `TextScale` how big the pixels of the text are (0 picks one for your screen), `PixelFont` switches to the game's own font, and `Bubbles` turns the bubbles off.
 
@@ -478,6 +481,26 @@ Planned for the next versions: little scenes for the number cards too, more spre
 Only you need the mod. Your deck and the reading on the table are kept in `BepInEx\config\KittyTarot.json`, so they're waiting next time. In the settings file, `ReversedCards` and `MajorCardsOnly` are the Options, `Animations` turns off the cards gliding, shuffling and turning over, `Size` is the M / L button, `WindowX` and `WindowY` are where you dragged the window (-1 keeps it with the other windows), `HelpSeen` set back to false shows the how-it-works card by itself again, and `WindowKey` sets a key to open the window (there's none by default, since other mods use every F key).
 
 **Credits.** The text on the cards uses [Monogram](https://datagoblin.itch.io/monogram), a free pixel font by datagoblin (CC0).
+
+### Room Hop
+
+> **Pre-release:** the window and the session list work. Hopping, the Friends tab, the notes, the Saved tab and the commands for [Bubble Shell](#bubble-shell) aren't confirmed in the game yet.
+
+The session list, inside the world: see which sessions are open and which ones your friends are in, and hop straight to one, without going back to the main menu. Click the bunny icon to open it (right-click opens it on the Friends tab).
+
+- **Sessions** lists the same public sessions as the main menu's list: each one's name (in its colours), how many players are in it, its tags, a microphone if voice chat is on, and bars for how near it is. **Search names** narrows the list as you type. **Tags** shows only sessions with the tags you pick, **Voice** cycles all / on / off, **Hide full** and **Hide ask** leave those sessions out, and the sort button switches between nearest first (like the game's list), most players and A to Z. The list looks again every 30 seconds while the window is open, or when you click **Refresh**. The mouse wheel turns its pages.
+- **Join** and **Ask** look the session up again first (it may have filled up or closed), then ask you before you go: "Hop to ...? You'll leave ...". If you're the session's host, it warns you in red that leaving ends your session for everyone else in it. Hopping uses the game's own way of moving you to another session (the one it uses when you accept a Steam invite during a session), behind its connecting screen.
+- **Ask** is for sessions whose host lets each player in. Your request goes to their host, and you keep playing while you wait: the answer shows in the window (or at the top of the screen if you closed it), and if they say yes, you hop. **Cancel** takes the request back.
+- **Join code** at the bottom takes a session code (the long number the game's copy-code button gives you) and hops there the same way.
+- **Friends** lists the sessions your Steam friends are in, like the main menu's Friends list, with the friends' Steam names under each session (and "(host)" after the one hosting it). It includes sessions that aren't in the public list. Friends who show as Offline or Invisible on Steam can't be seen.
+- **Follow notes:** when someone you were with hops to another session, a small note says where they went, with a **Follow** button. It stays for 20 seconds, and Room Hop's icon gets a dot meanwhile. Follow opens the same "Hop to ...?" box as any other hop. You get a note for a Steam friend who was in your session (however they moved), and for anyone in your session who has Room Hop and hops to a session in the public list. The two ticks on the Friends tab switch this off: one for getting the notes, one for telling others where you hop.
+- **Favourite hosts:** click the star beside any session to save its host. They're kept by Steam account, so the **Saved** tab shows whatever session they have open now, with Join or Ask. With a host's bell on, you get a note when they open a session ("Mika opened Mika's place"), even with the window closed. A host who isn't your Steam friend is only found while their session is in the public list. Clicking a star again takes the host off (the bottom row offers **Undo**).
+- **Tell me:** a full session's button says **Tell me**. Click it and you get a note when there's room ("There's room in fishing club"), with Join or Ask. The sessions you're waiting for are on the Saved tab, with **Stop**. The waiting list is forgotten when you close the game.
+- **Recent sessions:** the Saved tab lists the sessions you've been in over the last week, newest first, with how long ago you left, whether they're still open, and Join or Ask. Your own sessions aren't listed, since they close when you leave.
+
+With [Bubble Shell](#bubble-shell), `rooms` lists the open sessions (`rooms friends` the ones your Steam friends are in, `rooms cozy` the ones with "cozy" in their name), `hop 3` (or part of a session's name, or a session code) looks that session up and opens the "Hop to ...?" box, `hop yes` / `hop no` answer it, `back` hops back to the session you were in before, and `follow` takes up the newest note (`follow mika` the one about Mika). A host with other players in their session has to type `hop yes` twice.
+
+Only you need the mod (players without it can't tell the others where they hop, unless they're your Steam friend). Favourite hosts and recent sessions are saved in `BepInEx\config\RoomHop.json`. In the settings file, `Sort`, `Voice`, `HideFull` and `HideAsk` are the list's buttons (remembered as you change them), `RefreshSeconds` sets how often the lists look again, `FollowNotes` and `TellOthers` are the Friends tab's ticks, `NoteSeconds` sets how long a note stays, `WatchSeconds` sets how often it looks for favourite hosts with the window closed, and `WindowKey` sets a key to open the window (there's none by default, since other mods use every F key).
 
 ## Settings
 

@@ -47,6 +47,8 @@ Project("{FAE04EC0-301F-11D3-BF4B-00C04F79EFBC}") = "SoapBox", "SoapBox\SoapBox.
 EndProject
 Project("{FAE04EC0-301F-11D3-BF4B-00C04F79EFBC}") = "KittyTarot", "KittyTarot\KittyTarot.csproj", "{7EA88731-1F9D-40A5-8054-112FB2494689}"
 EndProject
+Project("{FAE04EC0-301F-11D3-BF4B-00C04F79EFBC}") = "RoomHop", "RoomHop\RoomHop.csproj", "{8BDB65AE-8BA1-4A8A-9DAE-44459DDF6877}"
+EndProject
 Global
 	GlobalSection(SolutionConfigurationPlatforms) = preSolution
 		Debug|Any CPU = Debug|Any CPU
@@ -144,5 +146,9 @@ Global
 		{7EA88731-1F9D-40A5-8054-112FB2494689}.Debug|Any CPU.Build.0 = Debug|Any CPU
 		{7EA88731-1F9D-40A5-8054-112FB2494689}.Release|Any CPU.ActiveCfg = Release|Any CPU
 		{7EA88731-1F9D-40A5-8054-112FB2494689}.Release|Any CPU.Build.0 = Release|Any CPU
+		{8BDB65AE-8BA1-4A8A-9DAE-44459DDF6877}.Debug|Any CPU.ActiveCfg = Debug|Any CPU
+		{8BDB65AE-8BA1-4A8A-9DAE-44459DDF6877}.Debug|Any CPU.Build.0 = Debug|Any CPU
+		{8BDB65AE-8BA1-4A8A-9DAE-44459DDF6877}.Release|Any CPU.ActiveCfg = Release|Any CPU
+		{8BDB65AE-8BA1-4A8A-9DAE-44459DDF6877}.Release|Any CPU.Build.0 = Release|Any CPU
 	EndGlobalSection
 EndGlobal

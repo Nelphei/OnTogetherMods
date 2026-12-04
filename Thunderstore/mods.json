@@ -86,6 +86,10 @@
     "KittyTarot": {
       "name": "Kitty_Tarot",
       "description": "Tarot readings in a window with a deck of 78 pastel cat cards, every one with its own picture: shuffle, wash and cut, deal or pick, and turn the cards over. Only you need it."
+    },
+    "RoomHop": {
+      "name": "Room_Hop",
+      "description": "See the session list and your friends' sessions without leaving yours, and hop straight to another one: search and filters, ask-to-join while you keep playing, join by code, and a Follow note when a friend hops. Only you need it."
     }
   }
 }
