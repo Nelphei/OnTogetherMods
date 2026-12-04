@@ -40,6 +40,7 @@ namespace OnTogetherMods.Shared
         public const int DeskSwarmOrder = 70;
         public const int BuddyUpOrder = 75;
         public const int SessionManagerOrder = 80;
+        public const int RoomHopOrder = 85;
         public const int FocusAnywhereOrder = 90;
         // Big windows, so they go on top of the stack.
         public const int CardTableOrder = 95;
