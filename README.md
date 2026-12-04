@@ -82,7 +82,7 @@ The mods haven't been tested on a Mac yet. Mac keyboards use the F keys for brig
 | [Bubble Shell](#bubble-shell) | 0.1.0, pre-release | The ` key | A dev console that drops down from the top: type commands to teleport, sit, emote, look things up, play with silly looks and more | Only you |
 | [Soap Box](#soap-box) | 0.1.1, pre-release | Click the handheld icon | A tiny games console in a window: play little games (carts) on a pastel handheld, and make your own in its code editor | Only you (others see you playing a handheld without the mod) |
 | [Kitty Tarot](#kitty-tarot) | 0.2.0, pre-release | Click the moon cat icon | Tarot readings in a window with a deck of pastel cat cards: shuffle, wash and cut the deck, deal or pick your cards and turn them over | Only you |
-| [Room Hop](#room-hop) | 0.1.0, pre-release | Click the bunny icon | See the session list and your friends' sessions without leaving yours, hop straight to another one, follow a friend who hops, and keep favourite hosts | Only you |
+| [Room Hop](#room-hop) | 0.1.1, pre-release | Click the bunny icon | See the session list and your friends' sessions without leaving yours, hop straight to another one, follow a friend who hops, and keep favourite hosts | Only you |
 
 Every key can be changed in the mod's settings file (see [Settings](#settings)). The game itself uses no F keys. You don't need to remember them: every mod except Network Crash Fix also has an icon in the bottom-right corner of the screen (see [The icon row](#the-icon-row)).
 
@@ -130,7 +130,7 @@ The game has an eye button that hides its UI (top-right in the Normal window mod
 | Bubble Shell 0.1.0 | **Pre-release.** Opening it and its look work (the slide, the pixel font, the colours and the bubbles). The commands haven't all been tried yet. Outside the game, the commands' typing, aliases, binds, Tab completion, history and the animated commands were checked |
 | Soap Box 0.1.1 | **Pre-release.** The window, the handheld, Bubble Pop and the code editor work. The copy saved when you change Bubble Pop, renaming carts, opening the carts folder (done a new way in 0.1.1), jumping to an error's line and typing `{ } [ ]` with AltGr haven't all been tried yet. Outside the game, the editor's typing, selecting, undo and cart files were checked, and so were the guards that stop a runaway cart |
 | Kitty Tarot 0.2.0 | **Pre-release.** Not tried in the game yet. Outside the game, shuffling, washing, cutting, dealing, picking and saving were checked over thousands of random rounds (every card always there exactly once), and every card was drawn to a picture to check the art |
-| Room Hop 0.1.0 | **Pre-release.** The window and session list work. Hopping, the Friends tab, the notes, the Saved tab and the `rooms`, `hop`, `back` and `follow` commands for Bubble Shell aren't confirmed yet |
+| Room Hop 0.1.1 | **Pre-release.** The window, the session list and the Friends tab's list work. Hopping, the notes, the Saved tab and the `rooms`, `hop`, `back` and `follow` commands for Bubble Shell aren't confirmed yet |
 
 The icon row's tray and arranging the row work, in every mod's newest version.
 
@@ -484,7 +484,7 @@ Only you need the mod. Your deck and the reading on the table are kept in `BepIn
 
 ### Room Hop
 
-> **Pre-release:** the window and the session list work. Hopping, the Friends tab, the notes, the Saved tab and the commands for [Bubble Shell](#bubble-shell) aren't confirmed in the game yet.
+> **Pre-release:** the window, the session list and the Friends tab's list work. Hopping, the notes, the Saved tab and the commands for [Bubble Shell](#bubble-shell) aren't confirmed in the game yet.
 
 The session list, inside the world: see which sessions are open and which ones your friends are in, and hop straight to one, without going back to the main menu. Click the bunny icon to open it (right-click opens it on the Friends tab).
 

@@ -1,3 +1,7 @@
+## 0.1.1
+
+- Friends tab: a session's name could be missing (or cut short) when it had symbols, letters from other alphabets, emoji or bigger text in it. The row is lower there than on the other tabs, and the name was hidden for being too tall for it.
+
 ## 0.1.0
 
 - First version: the session list in a window inside the world (search, tags, voice, hide full, hide ask, sort), hopping to another session with Join or Ask after a check and a "Hop to ...?" box (with a warning when you're the host), and joining by session code.

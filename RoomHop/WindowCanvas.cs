@@ -19,6 +19,8 @@ namespace RoomHop
     internal sealed class WindowCanvas
     {
         private const float FontSize = 17f;
+        // Extra height above and below every name's box (see Name).
+        private const float TallRoom = 10f;
 
         private readonly string _name;
         private GameObject _root;
@@ -80,7 +82,11 @@ namespace RoomHop
             {
                 label.font = font;
             }
-            Place(label.rectTransform, rect);
+            // TextMeshPro, cutting a line short with "...", hides everything from the first letter
+            // that's taller than the box: a bigger <size>, or a letter from a taller fallback font
+            // (other alphabets, symbols, emoji). So the box gets room above and below. The text is
+            // centred on the row either way (MidlineLeft), and the width still cuts long names.
+            Place(label.rectTransform, new Rect(rect.x, rect.y - TallRoom, rect.width, rect.height + 2f * TallRoom));
         }
 
         public void LateUpdate()
