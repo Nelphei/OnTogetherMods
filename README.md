@@ -39,6 +39,26 @@ When it's done, r2modmac opens. In r2modmac:
 
 To update the mods later, use the profile's **Updates** tab in r2modmac. To get mods that came out since, run the line again and drag the new `SoapieScripts.r2z` onto the open profile. If you copied mods into r2modmac's `BepInEx/plugins` folder by hand before, delete those folders so they don't load twice.
 
+### Windows: any mod, without a mod manager
+
+If you'd rather not use a mod manager, [Add-Mod.cmd](Installer/Add-Mod.cmd) puts mods straight into the game folder from their [Thunderstore](https://thunderstore.io/c/on-together/) links. It works for any On-Together mod there, not just these, and brings BepInEx and the mods a mod needs along with it. Download it, double-click it and paste a link. Or run it from a command prompt:
+
+```
+Add-Mod https://thunderstore.io/c/on-together/p/SoapieScripts/Photo_Mode/
+```
+
+Before it installs anything, it looks inside each mod's code, without running it, and lists what the mod can reach: the internet, other programs, Windows itself and so on. If something is worth knowing about, it asks first. That look gives you questions to ask, not proof that a mod is safe, and plenty of honest mods get a mark.
+
+| Command | What it does |
+|---|---|
+| `Add-Mod <link> <link>` | Installs those mods, or updates them if they're already there |
+| `Add-Mod <link> -LookOnly` | Looks inside a mod and installs nothing |
+| `Add-Mod -List` | Shows the mods in the game |
+| `Add-Mod -Update` | Gets the newest version of every Thunderstore mod in the game |
+| `Add-Mod -Remove SoapieScripts-Photo_Mode` | Takes a mod out (its settings are kept) |
+
+Mods installed this way load when you start the game from Steam as usual. They're separate from an r2modman profile, which only loads through r2modman's **Start modded**, so pick one way or the other. Close the game before updating or removing a mod.
+
 ### Windows or Mac, one mod at a time
 
 Download a mod's zip from the [Releases](https://github.com/Nelphei/OnTogetherMods/releases) page. There's one release per mod, always its newest version, and the ones that haven't been tried in the game yet are marked **Pre-release**. Each mod is a single DLL, and the same download works on Windows and Mac. To update a mod, unzip the new version over the old one.
