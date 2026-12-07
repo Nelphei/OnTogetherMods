@@ -8,6 +8,9 @@
 #   3. Opens r2modmac and shows the file in Finder. Import it in r2modmac, and
 #      r2modmac downloads the mods itself.
 #
+# r2modmac needs Apple's command line developer tools to start a modded game. If this
+# Mac doesn't have them, this opens Apple's own box that installs them, and waits for it.
+#
 # Quickest way to run it (paste into Terminal):
 #   curl -fsSL https://raw.githubusercontent.com/Nelphei/OnTogetherMods/master/Installer/install-mac.sh | bash
 #
@@ -142,6 +145,38 @@ function run(argv) {
 JS
 helper() { osascript -l JavaScript "$TMP/helper.js" "$@"; }
 
+# r2modmac checks the game with Apple's "lipo" before it starts it modded. On a Mac without
+# Apple's command line developer tools, /usr/bin/lipo only pops up "requires the command
+# line developer tools" and fails. xcode-select -p answers without popping anything up; the
+# tools are either on their own (first place) or inside Xcode (second place).
+have_dev_tools() {
+    local dir
+    dir=$(xcode-select -p 2>/dev/null) || return 1
+    [ -n "$dir" ] || return 1
+    [ -x "$dir/usr/bin/lipo" ] || [ -x "$dir/Toolchains/XcodeDefault.xctoolchain/usr/bin/lipo" ]
+}
+
+# Waits while Apple's install box is open. Gives up when the box has closed without the
+# tools arriving (cancelled, or it failed), or after an hour.
+wait_for_dev_tools() {
+    local waited=0 closed=0
+    while ! have_dev_tools; do
+        sleep 5
+        waited=$((waited + 5))
+        if [ "$waited" -ge 3600 ]; then return 1; fi
+        if [ "$waited" -ge 20 ] && ! pgrep -f 'Install Command Line Developer Tools' >/dev/null 2>&1; then
+            closed=$((closed + 1))
+            if [ "$closed" -ge 2 ]; then
+                if have_dev_tools; then return 0; fi
+                return 1
+            fi
+        else
+            closed=0
+        fi
+    done
+    return 0
+}
+
 find_app() {
     local folder
     for folder in /Applications "$HOME/Applications"; do
@@ -197,6 +232,21 @@ say ''
 say "${CYAN}SoapieScripts mods for On-Together${PLAIN}"
 say ''
 
+# Asked for first, so Apple's download runs while the rest is done.
+TOOLS='ready'
+if ! have_dev_tools; then
+    warn "This Mac doesn't have Apple's command line developer tools yet. r2modmac needs"
+    warn 'them to start a modded game.'
+    if xcode-select --install >/dev/null 2>&1; then
+        TOOLS='installing'
+        say 'A box from Apple is opening (look in the Dock if you do not see it): click'
+        say 'Install, then Agree. It is a big download, so this carries on meanwhile.'
+    else
+        TOOLS='missing'
+    fi
+    say ''
+fi
+
 APP=''
 if APP=$(find_app); then
     say 'r2modmac is already installed.'
@@ -240,6 +290,18 @@ rm -f "$OUT"
 (cd "$TMP/profile" && zip -q -X "$OUT" export.r2x)
 good "Saved $OUT"
 
+if [ "$TOOLS" = 'installing' ]; then
+    say ''
+    say "Waiting for Apple's developer tools to finish installing. Leave this window open."
+    say "(If you haven't yet: click Install in Apple's box.)"
+    if wait_for_dev_tools; then
+        TOOLS='ready'
+        good "Apple's developer tools are installed."
+    else
+        TOOLS='missing'
+    fi
+fi
+
 say ''
 good 'All done! Now, in r2modmac:'
 say '  1. Pick On-Together.'
@@ -250,6 +312,15 @@ say '  4. Click Apply to Game, then Launch Modded.'
 say ''
 say "Later: the profile's Updates tab in r2modmac updates the mods. To add new"
 say "mods, run this again and drag the new $PROFILE.r2z onto the open profile."
+
+if [ "$TOOLS" = 'missing' ]; then
+    say ''
+    warn "One thing left: Apple's developer tools aren't installed yet, and r2modmac can't"
+    warn "start a modded game without them. If Apple's box is still installing, let it"
+    warn 'finish before you click Launch Modded. If the box is gone, paste this line here,'
+    warn 'press Enter and click Install:'
+    warn '  xcode-select --install'
+fi
 
 if [ "$OPEN_AT_END" = '1' ]; then
     open -R "$OUT" >/dev/null 2>&1 || true

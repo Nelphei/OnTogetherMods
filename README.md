@@ -28,6 +28,8 @@ This installs [r2modmac](https://github.com/Zard-Studios/r2modmac) (a Mac mod ma
 curl -fsSL https://raw.githubusercontent.com/Nelphei/OnTogetherMods/master/Installer/install-mac.sh | bash
 ```
 
+r2modmac needs Apple's command line developer tools to start a modded game. If your Mac doesn't have them, a box from Apple pops up while the line runs: click **Install**, then **Agree**. It's a big download, and the line waits for it.
+
 When it's done, r2modmac opens. In r2modmac:
 
 1. Pick On-Together.
