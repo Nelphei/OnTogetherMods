@@ -91,7 +91,7 @@ The mods haven't been tested on a Mac yet. Mac keyboards use the F keys for brig
 | [Focus Anywhere](#focus-anywhere) | 0.6.1, pre-release | The game's focus key | Focus on any ground or in the air, with every activity in the game, pick which of its objects show, and add objects from other activities | Only you (others see your activity without the mod) |
 | [Desk Snap](#desk-snap) | 0.2.5, pre-release | Sit at your desk (F3 turns it on/off) | Your desk lines up beside a friend's, with a small gap | Only you (others see the row without the mod) |
 | [Chat Range](#chat-range) | 0.2.5, pre-release | Open chat on its Local tab | Lists who's close enough to see your local chat messages | Only you |
-| [Name Designer](#name-designer) | 0.2.5, pre-release | F4, or opens by itself at Create Session | Colour each letter of your name (and the colon after it in chat) or a session name, with a preview and 5 presets each | Only you (everyone sees the colours without the mod) |
+| [Name Designer](#name-designer) | 0.3.0, pre-release | F4, or opens by itself at Create Session | Colour each letter of your name (and the colon after it and what you say in chat) or a session name, with a preview and 5 presets each | Only you (everyone sees the colours without the mod) |
 | [Card Designer](#card-designer) | 0.1.2, pre-release | Click the ID card icon, or **Design card** on the game's ID card | Style the lines of your ID card like in a word processor (bold, colours, highlights, sizes, emoji and symbols), with a preview of the card other players see | Only you (everyone sees your card without the mod) |
 | [Outfit Slots](#outfit-slots) | 0.2.0 | F2, or the outfit screen's style list | 27 more outfit slots (30 in all, or fewer with a setting), and a window to swap outfits with one click | Only you (everyone sees your outfit without the mod) |
 | [Quick Hide](#quick-hide) | 0.1.1 | F10, in split screen and mini mode | Hides the whole game at once (world, characters and UI) and brings it back | Only you |
@@ -139,7 +139,7 @@ The game has an eye button that hides its UI (top-right in the Normal window mod
 | Focus Anywhere 0.6.1 | **Pre-release.** 0.1.0 worked on its own, and so do 0.3.0's icon, hiding with the game's eye button in every window mode, 0.4.0's hiding the desk and objects, and 0.5.0's objects window. 0.2.0's focusing in the air and 0.6.0's **Add item...** list haven't been tried yet. Known issue: the Zzz don't show while sleeping at a hidden desk |
 | Desk Snap 0.2.5 | **Pre-release.** Snapping works on your own screen, and so do styled names in its message, 0.2.0's icon and hiding with the game's eye button in every window mode. 0.1.4 puts you at exactly your friend's height and allows rows in the air, 0.1.3 fixes other players seeing you in the wrong spot, and 0.1.2 moves the message text into code shared with Emote Sync. None of these has been tried yet, and neither has 0.2.5's `snap` command for Bubble Shell |
 | Chat Range 0.2.5 | **Pre-release.** 0.2.0's icon works, and so does hiding with the game's eye button in every window mode. The list itself and 0.2.5's `range` command for Bubble Shell haven't been tried in the game yet |
-| Name Designer 0.2.5 | **Pre-release.** Colouring your name works, and so do 0.2.0's colon colour, the icon and hiding with the game's eye button in every window mode. The Session tab, presets, 0.2.3's designing in Session Manager's name box and 0.2.4's opening beside Card Designer haven't been tried in the game yet |
+| Name Designer 0.3.0 | **Pre-release.** Colouring your name works, and so do 0.2.0's colon colour, the icon and hiding with the game's eye button in every window mode. 0.3.0's chat text colour, the Session tab, presets, 0.2.3's designing in Session Manager's name box and 0.2.4's opening beside Card Designer haven't been tried in the game yet |
 | Card Designer 0.1.2 | **Pre-release.** Opening the window on the game's ID card page works, and so does 0.1.1's Symbols tab fix. The styling tools, the game's emoji, presets, **Apply card** reaching other players and the Name Designer link haven't all been confirmed yet |
 | Outfit Slots 0.2.0 | Works, including staying in your slot after a restart, hiding with the game's eye button in every window mode, and 0.2.0's 30 slots: the outfit screen's list (the scrolling and the numbers 10-30), wearing a slot above 9 and the quick-swap window's scrolling. Not yet checked with other players watching. Setting `Count` lower than 30 and 0.1.4's `outfit` command for Bubble Shell haven't been tried yet |
 | Quick Hide 0.1.1 | Works, in split screen and mini mode |
@@ -261,7 +261,7 @@ With [Bubble Shell](#bubble-shell), `range` prints who's within local chat range
 
 ### Name Designer
 
-> **Pre-release:** colouring your name works, and so do 0.2.0's colon colour, the icon, and hiding the window with the game's eye button. The Session tab, presets, 0.2.3's designing in Session Manager's name box and 0.2.4's opening beside Card Designer haven't been tried in the game yet.
+> **Pre-release:** colouring your name works, and so do 0.2.0's colon colour, the icon, and hiding the window with the game's eye button. 0.3.0's chat text colour, the Session tab, presets, 0.2.3's designing in Session Manager's name box and 0.2.4's opening beside Card Designer haven't been tried in the game yet.
 
 Give every letter of your name its own colour. Press **F4** or click the palette icon to open the window. It has two tabs:
 
@@ -270,7 +270,12 @@ Give every letter of your name its own colour. Press **F4** or click the palette
 
 Type the name, then click letters to pick them (drag across or Shift-click for a run, Ctrl-click to add one, or pick none to colour the whole name) and choose a colour from the square and strip, a swatch, or a hex code. **Gradient** blends from the first picked letter's colour to the last one's, and **Rainbow** spreads a rainbow across them. The preview above the window shows the name in the game's own lettering.
 
-On the Name tab, the **:** tile after your letters is the colon after your name in chat ("Name: hello"). Click it and pick a colour to colour the colon; your message keeps the game's normal text colour. The game's "has joined the server!" and "joined your pomodoro session." messages, and the "(Host)" label in the player list, come right after your name, so they take the colon colour too. Pick the tile and click **No colour** to go back to the game's colour.
+On the Name tab, two more tiles come after your letters, for the rest of your chat line ("Name: hi"):
+
+- The **:** tile is the colon after your name. Click it and pick a colour to colour the colon. Pick the tile and click **No colour** to take its colour away again.
+- The **hi** tile is what you say in chat. Click it and pick a colour, and every message you send shows in that colour in the chat box (speech bubbles keep their own colour). Pick the tile and click **Game default** to go back to the game's normal text colour. While your chat text has a colour, a colon without a colour of its own takes that colour too.
+
+Both are part of your name, so click **Apply name** to use them, and they're saved in presets. The game's "has joined the server!" and "joined your pomodoro session." messages, and the "(Host)" label in the player list, come right after your name, so they take the colon's colour too.
 
 Each tab has 5 presets: **Save** puts the current design in a slot, and clicking a slot loads it. They're kept in `BepInEx\config\NameDesigner.json`.
 

@@ -48,6 +48,9 @@ namespace NameDesigner
 
         private enum Tab { Name, Session }
 
+        // The parts of a chat line after your name: "Name: hi".
+        private enum ChatPart { None, Colon, Text }
+
         // What one tab is editing.
         private sealed class TabState
         {
@@ -55,8 +58,8 @@ namespace NameDesigner
             // The letters picked for colouring, by index. None picked means the whole name.
             public readonly SortedSet<int> Picked = new SortedSet<int>();
             public int Anchor = -1;
-            // The chat colon is picked instead of letters (Name tab only).
-            public bool ColonPicked;
+            // The part of the chat line picked instead of letters (Name tab only).
+            public ChatPart Part;
         }
 
         private static DesignerWindow _instance;
@@ -389,10 +392,10 @@ namespace NameDesigner
         // ---- Letters and colours ----
 
         // The letters a colour goes on: the picked ones, or every letter when none are picked.
-        // None while the colon is picked.
+        // None while the colon or the chat text is picked.
         private static List<int> Targets(TabState tab, bool skipBlank)
         {
-            if (tab.ColonPicked)
+            if (tab.Part != ChatPart.None)
             {
                 return new List<int>();
             }
@@ -402,9 +405,13 @@ namespace NameDesigner
 
         private void SetColour(TabState tab, string hex)
         {
-            if (tab.ColonPicked)
+            if (tab.Part == ChatPart.Colon)
             {
                 tab.Design.ColonColor = hex;
+            }
+            else if (tab.Part == ChatPart.Text)
+            {
+                tab.Design.TextColor = hex;
             }
             foreach (int i in Targets(tab, skipBlank: false))
             {
@@ -413,13 +420,17 @@ namespace NameDesigner
             Changed(tab);
         }
 
-        // Sets the picker to the colour of the first coloured letter it would change (or the colon's).
+        // Sets the picker to the colour of the first coloured letter it would change (or the colon's,
+        // or the chat text's).
         private void SyncPicker(TabState tab)
         {
-            if (tab.ColonPicked && tab.Design.ColonColor != null)
+            string chat = tab.Part == ChatPart.Colon ? tab.Design.ShownColonColor
+                : tab.Part == ChatPart.Text ? tab.Design.TextColor
+                : null;
+            if (chat != null)
             {
-                _picker.Set(Design.FromHex(tab.Design.ColonColor));
-                _hexText = tab.Design.ColonColor;
+                _picker.Set(Design.FromHex(chat));
+                _hexText = chat;
                 return;
             }
             foreach (int i in Targets(tab, skipBlank: true))
@@ -482,7 +493,7 @@ namespace NameDesigner
         {
             tab.Picked.Clear();
             tab.Anchor = -1;
-            tab.ColonPicked = false;
+            tab.Part = ChatPart.None;
         }
 
         private static void ClampPicked(TabState tab)
@@ -490,7 +501,7 @@ namespace NameDesigner
             tab.Picked.RemoveWhere(i => i >= tab.Design.Count);
             if (tab.Design.Count == 0)
             {
-                tab.ColonPicked = false;
+                tab.Part = ChatPart.None;
             }
             if (tab.Anchor >= tab.Design.Count)
             {
@@ -501,7 +512,7 @@ namespace NameDesigner
         private static void PickRange(TabState tab, int a, int b)
         {
             tab.Picked.Clear();
-            tab.ColonPicked = false;
+            tab.Part = ChatPart.None;
             for (int i = Math.Min(a, b); i <= Math.Max(a, b); i++)
             {
                 tab.Picked.Add(i);
@@ -775,27 +786,28 @@ namespace NameDesigner
             }
         }
 
-        // On the Name tab, a tile for the colon after the name in chat comes after the letters.
-        private bool ShowsColon(TabState tab)
+        // On the Name tab, two more tiles come after the letters, for the rest of a chat line
+        // ("Name: hi"): the colon after the name, and what you say.
+        private bool ShowsChat(TabState tab)
         {
             return tab == _name && tab.Design.Count > 0;
         }
 
         private int Tiles(TabState tab)
         {
-            return tab.Design.Count + (ShowsColon(tab) ? 1 : 0);
+            return tab.Design.Count + (ShowsChat(tab) ? 2 : 0);
         }
 
         // The letters as little tiles with their colour underneath. Click a letter to pick it,
         // drag across letters to pick a run, Shift-click for a range, Ctrl-click to add or remove
         // one. Clicking the only picked letter again, or the empty space, goes back to the whole name.
-        // The colon tile is picked on its own, the same way.
+        // The colon tile and the chat text tile are each picked on their own, the same way.
         private void DrawLetters(Rect area, TabState tab, int perRow)
         {
             int id = GUIUtility.GetControlID(UnityEngine.FocusType.Passive);
             Event e = Event.current;
             List<Letter> letters = tab.Design.Letters;
-            int colon = ShowsColon(tab) ? letters.Count : -1;
+            bool chat = ShowsChat(tab);
 
             switch (e.GetTypeForControl(id))
             {
@@ -810,11 +822,13 @@ namespace NameDesigner
                     {
                         ClearPicked(tab);
                     }
-                    else if (hit == colon)
+                    else if (hit >= letters.Count)
                     {
-                        bool was = tab.ColonPicked;
+                        // The two tiles after the letters.
+                        ChatPart part = hit == letters.Count ? ChatPart.Colon : ChatPart.Text;
+                        bool was = tab.Part == part;
                         ClearPicked(tab);
-                        tab.ColonPicked = !was;
+                        tab.Part = was ? ChatPart.None : part;
                     }
                     else if (e.shift && tab.Anchor >= 0)
                     {
@@ -822,7 +836,7 @@ namespace NameDesigner
                     }
                     else if (e.control || e.command)
                     {
-                        tab.ColonPicked = false;
+                        tab.Part = ChatPart.None;
                         if (!tab.Picked.Remove(hit))
                         {
                             tab.Picked.Add(hit);
@@ -896,17 +910,22 @@ namespace NameDesigner
                     ColorPicker.Outline(bar, new Color(1f, 1f, 1f, 0.35f));
                 }
             }
-            if (colon >= 0)
+            if (chat)
             {
-                DrawColonTile(LetterRect(area, perRow, colon), tab);
+                Design design = tab.Design;
+                DrawChatTile(LetterRect(area, perRow, letters.Count), ":", tab.Part == ChatPart.Colon,
+                    design.ColonColor, design.ShownColonColor);
+                DrawChatTile(LetterRect(area, perRow, letters.Count + 1), "hi", tab.Part == ChatPart.Text,
+                    design.TextColor, design.TextColor);
             }
         }
 
-        // Only outlined, so it reads as something after the name rather than part of it.
-        private void DrawColonTile(Rect tile, TabState tab)
+        // A tile for a part of the chat line. Only outlined, so it reads as something after the name
+        // rather than part of it. `own` is the colour picked for it (the bar underneath), and `shown`
+        // the colour it has in chat: a colon without a colour takes the chat text's.
+        private void DrawChatTile(Rect tile, string label, bool picked, string own, string shown)
         {
-            string hex = tab.Design.ColonColor;
-            if (tab.ColonPicked)
+            if (picked)
             {
                 ColorPicker.Fill(tile, new Color(0.3f, 0.55f, 1f, 0.85f));
             }
@@ -914,12 +933,12 @@ namespace NameDesigner
             {
                 ColorPicker.Outline(tile, new Color(1f, 1f, 1f, 0.3f));
             }
-            _letterStyle.normal.textColor = hex != null ? Design.FromHex(hex) : Color.white;
-            GUI.Label(new Rect(tile.x, tile.y, tile.width, tile.height - 8f), ":", _letterStyle);
+            _letterStyle.normal.textColor = shown != null ? Design.FromHex(shown) : Color.white;
+            GUI.Label(new Rect(tile.x, tile.y, tile.width, tile.height - 8f), label, _letterStyle);
             var bar = new Rect(tile.x + 3f, tile.yMax - 7f, tile.width - 6f, 4f);
-            if (hex != null)
+            if (own != null)
             {
-                ColorPicker.Fill(bar, Design.FromHex(hex));
+                ColorPicker.Fill(bar, Design.FromHex(own));
             }
             else
             {
@@ -960,20 +979,27 @@ namespace NameDesigner
             return Mathf.Min(row * perRow + col, count - 1);
         }
 
-        private static string PickTip(TabState tab)
+        private string PickTip(TabState tab)
         {
             if (tab.Design.Count == 0)
             {
                 return "";
             }
-            if (tab.ColonPicked)
+            if (tab.Part == ChatPart.Colon)
             {
                 return "Colouring the colon in chat. Join notices after your name get it too.";
             }
+            if (tab.Part == ChatPart.Text)
+            {
+                // A colon without a colour of its own takes this one (see Design.ToRichText).
+                return tab.Design.TextColor == null ? "What you say in chat has the game's colour. Pick one to change it."
+                    : tab.Design.ColonColor != null ? "Colouring what you say in chat."
+                    : "Colouring what you say in chat. The colon and join notices get it too.";
+            }
             int n = tab.Picked.Count;
-            return n == 0
-                ? "Colouring the whole name. Click letters to colour just those."
-                : $"Colouring {n} letter{(n == 1 ? "" : "s")}. Shift-click for a range, Ctrl-click to add one.";
+            return n > 0 ? $"Colouring {n} letter{(n == 1 ? "" : "s")}. Shift-click for a range, Ctrl-click to add one."
+                : ShowsChat(tab) ? "Colouring the whole name. Click letters, or  :  and  hi  for your chat line."
+                : "Colouring the whole name. Click letters to colour just those.";
         }
 
         private void DrawTools(Rect row, TabState tab)
@@ -981,14 +1007,14 @@ namespace NameDesigner
             float w = (row.width - 3 * Gap) / 4f;
             bool any = tab.Design.Count > 0;
 
-            GUI.enabled = tab.Picked.Count > 0 || tab.ColonPicked;
+            GUI.enabled = tab.Picked.Count > 0 || tab.Part != ChatPart.None;
             if (GUI.Button(new Rect(row.x, row.y, w, row.height), "Whole name", _buttonStyle))
             {
                 ClearPicked(tab);
                 SyncPicker(tab);
             }
-            // A gradient or rainbow needs letters, so not on the colon.
-            GUI.enabled = any && !tab.ColonPicked;
+            // A gradient or rainbow needs letters, so not on the colon or the chat text.
+            GUI.enabled = any && tab.Part == ChatPart.None;
             if (GUI.Button(new Rect(row.x + (w + Gap), row.y, w, row.height), "Gradient", _buttonStyle))
             {
                 Gradient(tab);
@@ -997,8 +1023,10 @@ namespace NameDesigner
             {
                 Rainbow(tab);
             }
-            GUI.enabled = any;
-            if (GUI.Button(new Rect(row.x + 3 * (w + Gap), row.y, w, row.height), "No colour", _buttonStyle))
+            // For the chat text, no colour is the game's own text colour, so the button says so.
+            bool chatText = tab.Part == ChatPart.Text;
+            GUI.enabled = chatText ? tab.Design.TextColor != null : any;
+            if (GUI.Button(new Rect(row.x + 3 * (w + Gap), row.y, w, row.height), chatText ? "Game default" : "No colour", _buttonStyle))
             {
                 SetColour(tab, null);
             }

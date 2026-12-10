@@ -1,3 +1,10 @@
+## 0.3.0
+
+- Colour what you say in chat. On the Name tab, click the new **hi** tile after the colon tile and pick a colour, then click **Apply name**: every message you send shows in that colour in the chat box, and other players see it without the mod. Speech bubbles keep their own colour.
+- **Game default** (the **No colour** button while the **hi** tile is picked) puts your chat text back to the game's normal colour.
+- While your chat text has a colour, a colon without a colour of its own takes that colour too, and so do the game's "has joined the server!" and "joined your pomodoro session." messages and the "(Host)" label in the player list.
+- The chat text colour is part of your name, so presets keep it.
+
 ## 0.2.5
 
 - The icon row has a tray: click the gear button at its right end to open it. Icons you tuck away wait there and work just the same, and a green dot on the gear means a tucked-away mod is switched on.
