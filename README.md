@@ -139,7 +139,7 @@ The game has an eye button that hides its UI (top-right in the Normal window mod
 | Focus Anywhere 0.6.1 | **Pre-release.** 0.1.0 worked on its own, and so do 0.3.0's icon, hiding with the game's eye button in every window mode, 0.4.0's hiding the desk and objects, and 0.5.0's objects window. 0.2.0's focusing in the air and 0.6.0's **Add item...** list haven't been tried yet. Known issue: the Zzz don't show while sleeping at a hidden desk |
 | Desk Snap 0.2.5 | **Pre-release.** Snapping works on your own screen, and so do styled names in its message, 0.2.0's icon and hiding with the game's eye button in every window mode. 0.1.4 puts you at exactly your friend's height and allows rows in the air, 0.1.3 fixes other players seeing you in the wrong spot, and 0.1.2 moves the message text into code shared with Emote Sync. None of these has been tried yet, and neither has 0.2.5's `snap` command for Bubble Shell |
 | Chat Range 0.2.5 | **Pre-release.** 0.2.0's icon works, and so does hiding with the game's eye button in every window mode. The list itself and 0.2.5's `range` command for Bubble Shell haven't been tried in the game yet |
-| Name Designer 0.3.0 | **Pre-release.** Colouring your name works, and so do 0.2.0's colon colour, the icon and hiding with the game's eye button in every window mode. 0.3.0's chat text colour, the Session tab, presets, 0.2.3's designing in Session Manager's name box and 0.2.4's opening beside Card Designer haven't been tried in the game yet |
+| Name Designer 0.3.0 | **Pre-release.** Colouring your name works, and so do 0.2.0's colon colour, 0.3.0's chat text colour, the icon and hiding with the game's eye button in every window mode. The Session tab, presets, 0.2.3's designing in Session Manager's name box and 0.2.4's opening beside Card Designer haven't been tried in the game yet |
 | Card Designer 0.1.2 | **Pre-release.** Opening the window on the game's ID card page works, and so does 0.1.1's Symbols tab fix. The styling tools, the game's emoji, presets, **Apply card** reaching other players and the Name Designer link haven't all been confirmed yet |
 | Outfit Slots 0.2.0 | Works, including staying in your slot after a restart, hiding with the game's eye button in every window mode, and 0.2.0's 30 slots: the outfit screen's list (the scrolling and the numbers 10-30), wearing a slot above 9 and the quick-swap window's scrolling. Not yet checked with other players watching. Setting `Count` lower than 30 and 0.1.4's `outfit` command for Bubble Shell haven't been tried yet |
 | Quick Hide 0.1.1 | Works, in split screen and mini mode |
@@ -261,7 +261,7 @@ With [Bubble Shell](#bubble-shell), `range` prints who's within local chat range
 
 ### Name Designer
 
-> **Pre-release:** colouring your name works, and so do 0.2.0's colon colour, the icon, and hiding the window with the game's eye button. 0.3.0's chat text colour, the Session tab, presets, 0.2.3's designing in Session Manager's name box and 0.2.4's opening beside Card Designer haven't been tried in the game yet.
+> **Pre-release:** colouring your name works, and so do 0.2.0's colon colour, 0.3.0's chat text colour, the icon, and hiding the window with the game's eye button. The Session tab, presets, 0.2.3's designing in Session Manager's name box and 0.2.4's opening beside Card Designer haven't been tried in the game yet.
 
 Give every letter of your name its own colour. Press **F4** or click the palette icon to open the window. It has two tabs:
 
