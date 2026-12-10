@@ -1,5 +1,7 @@
 using System;
 using System.Collections.Generic;
+using System.Reflection;
+using System.Runtime.CompilerServices;
 using System.Text;
 using HarmonyLib;
 using TMPro;
@@ -10,13 +12,28 @@ using UnityEngine.UI;
 
 namespace OutfitSlots
 {
-    // Adds rows 4-9 to the style list in the outfit screen, copied from row 3, and adds them to the
-    // screen's own lists (_styleTexts, _styleSelectedBgs). The game's code (InitStyleDropdown,
+    // Adds rows 4 and up to the style list in the outfit screen, copied from row 3, and adds them to
+    // the screen's own lists (_styleTexts, _styleSelectedBgs). The game's code (InitStyleDropdown,
     // ButtonSelectStyle, OnDeselectStyleInputField) then handles them like rows 1-3: picking,
     // highlighting and renaming.
+    //
+    // The list as the scene has it (the same in the main menu and the world, on a canvas 3840 x 2160
+    // that matches the screen's width): Panel_Options (400 x 250, just under the style number button
+    // near the bottom of the screen) > Group_Options (stretched over it, a VerticalLayoutGroup that
+    // stacks the rows in the middle and leaves their size alone) > Item_Option1-3 (400 x 80 each: a
+    // Button, Image_Selected, Text_Num, Text_Name). With 9 slots the panel is 730 tall, which is as
+    // tall as it gets: with more, StyleListScroll shows 9 rows at a time.
     internal static class Dropdown
     {
         private const string RowPrefix = "OutfitSlots Row ";
+
+        // The most rows the list shows at once.
+        public const int MostRows = 9;
+
+        // Numbers from 10 up are drawn this much smaller and this far to the left (row units), so
+        // they stay clear of the name beside them, and of the arrow on the style number button.
+        private const float TwoDigitScale = 0.8f;
+        private const float TwoDigitShift = 6f;
 
         private static readonly AccessTools.FieldRef<CustomizationUIController, List<TextMeshProUGUI>> TextsField =
             AccessTools.FieldRefAccess<CustomizationUIController, List<TextMeshProUGUI>>("_styleTexts");
@@ -24,6 +41,14 @@ namespace OutfitSlots
             AccessTools.FieldRefAccess<CustomizationUIController, List<GameObject>>("_styleSelectedBgs");
         private static readonly AccessTools.FieldRef<CustomizationUIController, GameObject> PanelField =
             AccessTools.FieldRefAccess<CustomizationUIController, GameObject>("_styleDropdownPanel");
+
+        // The number on the style number button. Looked up by name when needed, so a game update that
+        // renames it only costs the smaller two-digit numbers.
+        private static readonly FieldInfo NumField = AccessTools.Field(typeof(CustomizationUIController), "_styleNumText");
+
+        // That number's own font size, per outfit screen.
+        private static readonly ConditionalWeakTable<TextMeshProUGUI, StrongBox<float>> NumberSizes =
+            new ConditionalWeakTable<TextMeshProUGUI, StrongBox<float>>();
 
         // The screen whose list was last written to the log (DebugLog).
         private static CustomizationUIController _described;
@@ -70,13 +95,20 @@ namespace OutfitSlots
             }
         }
 
-        // When the list opens: keep it on screen, now that it's taller.
+        // When the list opens: the slot you're on is among the rows showing, and the list is kept on
+        // screen, now that it's taller.
         public static void Opened(CustomizationUIController screen)
         {
             GameObject panel = PanelField(screen);
             if (panel == null || !panel.activeInHierarchy || !(panel.transform is RectTransform rect))
             {
                 return;
+            }
+            StyleListScroll scroll = panel.GetComponent<StyleListScroll>();
+            DataManager data = Game.Data;
+            if (scroll != null && data != null && data.PlayerDataZip != null)
+            {
+                scroll.Show(data.PlayerDataZip.SelectedStyleIndex);
             }
             Canvas.ForceUpdateCanvases();
             KeepOnScreen(rect);
@@ -87,6 +119,27 @@ namespace OutfitSlots
             }
         }
 
+        // The number on the style number button sits beside an arrow, so two digits are drawn a little
+        // smaller. Called whenever the game has written the number.
+        public static void FitNumber(CustomizationUIController screen)
+        {
+            if (Slots.Total < 10 || NumField == null || !(NumField.GetValue(screen) is TextMeshProUGUI label) || label == null)
+            {
+                return;
+            }
+            DataManager data = Game.Data;
+            if (data == null || data.PlayerDataZip == null)
+            {
+                return;
+            }
+            if (!NumberSizes.TryGetValue(label, out StrongBox<float> size))
+            {
+                size = new StrongBox<float>(label.fontSize);
+                NumberSizes.Add(label, size);
+            }
+            label.fontSize = data.PlayerDataZip.SelectedStyleIndex >= 9 ? size.Value * TwoDigitScale : size.Value;
+        }
+
         // ---- Copying row 3 ----
 
         private static bool AddRows(CustomizationUIController screen, List<TextMeshProUGUI> texts, List<GameObject> bgs)
@@ -95,22 +148,33 @@ namespace OutfitSlots
                 texts[0] == null || texts[1] == null || texts[2] == null || bgs[1] == null || bgs[2] == null)
             {
                 Plugin.Log.LogWarning($"The outfit screen's style list has {texts.Count} rows, not the 3 this mod expects, " +
-                    "so slots 4-9 are only in the quick-swap window.");
+                    $"so slots {Slots.Range} are only in the quick-swap window.");
                 return false;
             }
             Transform row = FindRow(texts[2].transform, bgs[2].transform, texts[1].transform);
             if (row == null || row.parent == null)
             {
-                Plugin.Log.LogWarning("Couldn't find row 3 of the outfit screen's style list, so slots 4-9 are only in the quick-swap window.");
+                Plugin.Log.LogWarning($"Couldn't find row 3 of the outfit screen's style list, so slots {Slots.Range} are only in the quick-swap window.");
                 return false;
             }
             Transform parent = row.parent;
             Transform rowAbove = FindRow(texts[1].transform, bgs[1].transform, texts[0].transform);
+            Transform rowOne = bgs[0] != null ? FindRow(texts[0].transform, bgs[0].transform, texts[1].transform) : null;
             string textPath = PathBelow(row, texts[2].transform);
             string bgPath = PathBelow(row, bgs[2].transform);
             bool laidOut = parent.GetComponent<LayoutGroup>() != null;
             var rowRect = row as RectTransform;
             Vector2 step = RowStep(rowRect, rowAbove as RectTransform, parent);
+
+            // More slots than rows that fit: StyleListScroll shows some of the rows at a time, which
+            // takes all of them side by side in a list the game lays out itself.
+            bool scrolls = Slots.Total > MostRows;
+            if (scrolls && (!laidOut || rowAbove == null || rowOne == null || rowAbove.parent != parent || rowOne.parent != parent))
+            {
+                Plugin.Log.LogWarning("The outfit screen's style list isn't built the way this mod expects, so it can't scroll " +
+                    $"and slots {Slots.Range} are only in the quick-swap window.");
+                return false;
+            }
 
             var newTexts = new List<TextMeshProUGUI>();
             var newBgs = new List<GameObject>();
@@ -135,7 +199,7 @@ namespace OutfitSlots
                         UnityEngine.Object.Destroy(made);
                     }
                     Plugin.Log.LogWarning("Couldn't set up the copied rows in the outfit screen's style list, " +
-                        "so slots 4-9 are only in the quick-swap window.");
+                        $"so slots {Slots.Range} are only in the quick-swap window.");
                     return false;
                 }
                 SetNumber(clone, text, slot + 1);
@@ -146,10 +210,20 @@ namespace OutfitSlots
             texts.AddRange(newTexts);
             bgs.AddRange(newBgs);
 
-            float grow = Mathf.Abs(step.y) * (Slots.Total - Slots.GameSlots);
-            string grown = Grow(PanelField(screen), parent, grow);
-            Plugin.Log.LogInfo($"Added rows 4-9 to the outfit screen's style list (copied '{row.name}' in '{parent.name}', " +
-                $"{(laidOut ? "laid out by the game" : "placed by the mod")}, {grown}).");
+            // Room for the rows that show at once.
+            int shown = Mathf.Min(Slots.Total, MostRows);
+            float grow = Mathf.Abs(step.y) * (shown - Slots.GameSlots);
+            GameObject panel = PanelField(screen);
+            string grown = Grow(panel, parent, grow);
+            if (scrolls)
+            {
+                var rows = new List<GameObject> { rowOne.gameObject, rowAbove.gameObject, row.gameObject };
+                rows.AddRange(clones);
+                StyleListScroll.Add(panel != null ? panel : parent.gameObject, parent as RectTransform, rows, shown);
+            }
+            Plugin.Log.LogInfo($"Added rows {Slots.Range} to the outfit screen's style list (copied '{row.name}' in '{parent.name}', " +
+                $"{(laidOut ? "laid out by the game" : "placed by the mod")}, {grown}" +
+                $"{(scrolls ? $", {shown} rows at a time" : "")}).");
             return true;
         }
 
@@ -244,11 +318,16 @@ namespace OutfitSlots
                 if (label != nameText && shown == "3")
                 {
                     label.text = label.text.Replace("3", number.ToString());
+                    if (number >= 10)
+                    {
+                        label.fontSize *= TwoDigitScale;
+                        label.rectTransform.anchoredPosition += new Vector2(-TwoDigitShift, 0f);
+                    }
                 }
             }
         }
 
-        // Makes room for 6 more rows, unless the list sizes itself.
+        // Makes room for the extra rows, unless the list sizes itself.
         private static string Grow(GameObject panelObject, Transform list, float amount)
         {
             var panel = panelObject != null ? panelObject.transform as RectTransform : null;
@@ -327,8 +406,8 @@ namespace OutfitSlots
 
         // ---- Without the copied rows ----
 
-        // Slots 4-9 still work from the quick-swap window. The game's code gets hidden stand-ins, so
-        // it never reads past the end of its lists while you're on one of them.
+        // The extra slots still work from the quick-swap window. The game's code gets hidden stand-ins,
+        // so it never reads past the end of its lists while you're on one of them.
         private static void AddStandIns(CustomizationUIController screen, List<TextMeshProUGUI> texts, List<GameObject> bgs)
         {
             var holder = new GameObject("OutfitSlots Hidden Rows");

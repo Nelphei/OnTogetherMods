@@ -7,8 +7,8 @@ namespace OutfitSlots
 {
     // ---- Loading and saving the game's save (reference/Assembly-CSharp/DataManager.cs) ----
 
-    // The game reads its save and two backups, then picks one. Each gets all 9 names, and goes back
-    // to the slot you had on.
+    // The game reads its save and two backups, then picks one. Each gets every slot's name, and goes
+    // back to the slot you had on.
     [HarmonyPatch(typeof(DataManager), "LoadZipDataStatus")]
     internal static class LoadSavePatch
     {
@@ -49,7 +49,7 @@ namespace OutfitSlots
             _saved = Slots.Deflate(__instance.PlayerDataZip);
         }
 
-        // Runs even if saving fails, so the save in memory always goes back to 9 slots.
+        // Runs even if saving fails, so the save in memory always goes back to all its slots.
         private static void Finalizer(DataManager __instance, MethodBase __originalMethod, Exception __exception)
         {
             Slots.Restore(_saved);
@@ -130,7 +130,7 @@ namespace OutfitSlots
         }
     }
 
-    // Rows 4-9 go in before the game fills in the style list.
+    // The extra rows go in before the game fills in the style list.
     [HarmonyPatch(typeof(CustomizationUIController), "InitStyleDropdown")]
     internal static class StyleListPatch
     {
@@ -143,6 +143,37 @@ namespace OutfitSlots
             try
             {
                 Dropdown.Prepare(__instance);
+            }
+            catch (Exception e)
+            {
+                Plugin.Log.LogError(e);
+            }
+        }
+
+        private static void Postfix(CustomizationUIController __instance)
+        {
+            StyleNumberPatch.Fit(__instance);
+        }
+    }
+
+    // The game has just written your slot's number on the style number button.
+    [HarmonyPatch(typeof(CustomizationUIController), nameof(CustomizationUIController.ButtonSelectStyle))]
+    internal static class StyleNumberPatch
+    {
+        private static void Postfix(CustomizationUIController __instance)
+        {
+            Fit(__instance);
+        }
+
+        internal static void Fit(CustomizationUIController screen)
+        {
+            if (!Slots.Active)
+            {
+                return;
+            }
+            try
+            {
+                Dropdown.FitNumber(screen);
             }
             catch (Exception e)
             {

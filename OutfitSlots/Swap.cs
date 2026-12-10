@@ -3,7 +3,7 @@ namespace OutfitSlots
     // Putting on a slot's outfit from the quick-swap window or the icon.
     internal static class Swap
     {
-        // Puts on the outfit in a slot (0-8). Returns what to tell the player.
+        // Puts on the outfit in a slot (counted from 0). Returns what to tell the player.
         public static string Wear(int slot)
         {
             if (!Slots.Active)

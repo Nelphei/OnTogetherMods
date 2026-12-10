@@ -93,7 +93,7 @@ The mods haven't been tested on a Mac yet. Mac keyboards use the F keys for brig
 | [Chat Range](#chat-range) | 0.2.5, pre-release | Open chat on its Local tab | Lists who's close enough to see your local chat messages | Only you |
 | [Name Designer](#name-designer) | 0.2.5, pre-release | F4, or opens by itself at Create Session | Colour each letter of your name (and the colon after it in chat) or a session name, with a preview and 5 presets each | Only you (everyone sees the colours without the mod) |
 | [Card Designer](#card-designer) | 0.1.2, pre-release | Click the ID card icon, or **Design card** on the game's ID card | Style the lines of your ID card like in a word processor (bold, colours, highlights, sizes, emoji and symbols), with a preview of the card other players see | Only you (everyone sees your card without the mod) |
-| [Outfit Slots](#outfit-slots) | 0.1.4 | F2, or the outfit screen's style list | 6 more outfit slots (9 in all), and a window to swap outfits with one click | Only you (everyone sees your outfit without the mod) |
+| [Outfit Slots](#outfit-slots) | 0.2.0 | F2, or the outfit screen's style list | 27 more outfit slots (30 in all, or fewer with a setting), and a window to swap outfits with one click | Only you (everyone sees your outfit without the mod) |
 | [Quick Hide](#quick-hide) | 0.1.1 | F10, in split screen and mini mode | Hides the whole game at once (world, characters and UI) and brings it back | Only you |
 | [Network Crash Fix](#network-crash-fix) | 0.1.1, pre-release | Nothing to open, it's always on | Stops a crash in the game's networking code (seen on a Mac) | Only you |
 | [Desk Swarm](#desk-swarm) | 0.3.3, pre-release | F11 | Fly your desk around, and fly in formation with friends like a drone swarm | Only you to fly (others see it without the mod); everyone in a swarm needs it |
@@ -141,7 +141,7 @@ The game has an eye button that hides its UI (top-right in the Normal window mod
 | Chat Range 0.2.5 | **Pre-release.** 0.2.0's icon works, and so does hiding with the game's eye button in every window mode. The list itself and 0.2.5's `range` command for Bubble Shell haven't been tried in the game yet |
 | Name Designer 0.2.5 | **Pre-release.** Colouring your name works, and so do 0.2.0's colon colour, the icon and hiding with the game's eye button in every window mode. The Session tab, presets, 0.2.3's designing in Session Manager's name box and 0.2.4's opening beside Card Designer haven't been tried in the game yet |
 | Card Designer 0.1.2 | **Pre-release.** Opening the window on the game's ID card page works, and so does 0.1.1's Symbols tab fix. The styling tools, the game's emoji, presets, **Apply card** reaching other players and the Name Designer link haven't all been confirmed yet |
-| Outfit Slots 0.1.4 | Works, including staying in your slot after a restart and hiding with the game's eye button in every window mode. Not yet checked with other players watching, and 0.1.4's `outfit` command for Bubble Shell hasn't been tried yet |
+| Outfit Slots 0.2.0 | Works, including staying in your slot after a restart, hiding with the game's eye button in every window mode, and 0.2.0's 30 slots in the outfit screen's list (the scrolling and the numbers 10-30). Not yet checked with other players watching. Wearing a slot above 9, the quick-swap window's scrolling, the `Count` setting and 0.1.4's `outfit` command for Bubble Shell haven't been tried yet |
 | Quick Hide 0.1.1 | Works, in split screen and mini mode |
 | Network Crash Fix 0.1.1 | **Pre-release.** Not tried in the game yet |
 | Desk Swarm 0.3.3 | **Pre-release.** 0.2.0 works, including its new flying and landing shapes, and so do 0.3.0's flying through buildings on your own and 0.3.2's fix for leaving a session while flying. Followers flying through buildings with you, 0.3.3's `swarm` command for Bubble Shell and flying on after a teleport haven't been tried yet |
@@ -295,11 +295,13 @@ The card's first line is your player name. With [Name Designer](#name-designer) 
 
 ### Outfit Slots
 
-Adds slots 4 to 9 to the game's 3 outfit slots. They're in the outfit screen's style list below slots 1-3 and work the same way: pick one, change your look, and name it in the name box. Whatever you wear is saved in the slot you're on, and you're still wearing it after a restart. A slot you haven't used yet starts as a copy of what you're wearing.
+Adds slots 4 to 30 to the game's 3 outfit slots. They're in the outfit screen's style list below slots 1-3 and work the same way: pick one, change your look, and name it in the name box. The list shows 9 rows at a time, and turning the mouse wheel over it moves through the rest. Whatever you wear is saved in the slot you're on, and you're still wearing it after a restart. A slot you haven't used yet starts as a copy of what you're wearing.
 
-Press **F2** or click the shirt icon to open a window listing all 9 slots, and click one to put it on without opening the outfit screen. Right-click the icon to put on your next outfit.
+Press **F2** or click the shirt icon to open a window listing all your slots, and click one to put it on without opening the outfit screen. Right-click the icon to put on your next outfit.
 
-Slots 4-9 are kept in `BepInEx\config\OutfitSlots.json`. The game's own save only ever holds slots 1-3, so if you remove the mod, you're back in whichever of slots 1-3 you wore last. Other players see your outfit without the mod. `CloseAfterSwap` in the settings file closes the window once you pick an outfit.
+**Fewer slots:** in `BepInEx\config\nelphei.ontogether.outfitslots.cfg`, set `Count` (under `[Slots]`) to how many slots you want in all, from 4 to 30, then restart the game. It's 30 until you change it. With 9 or fewer, the outfit screen's list shows them all at once, and with 12 or fewer the quick-swap window's list doesn't need to scroll. The outfits in the slots above the number aren't lost: they stay in the file below and are back when you raise it again.
+
+Slots 4 and up are kept in `BepInEx\config\OutfitSlots.json`. The game's own save only ever holds slots 1-3, so if you remove the mod, you're back in whichever of slots 1-3 you wore last. Other players see your outfit without the mod. `CloseAfterSwap` in the settings file closes the window once you pick an outfit.
 
 **BlueSage QoL** has its own style slots 4-9, which change the same part of the game, so Outfit Slots stays off while they're on. To switch them off, set `EnableExtendedAvatarStyles = false` in `BepInEx\config\com.bluesage.ontogether.qoltweaks.beta.cfg` (or use BlueSage's menu) and restart the game. The first time Outfit Slots runs, it copies BlueSage's slots 4-9 (outfits and names) into its own, and leaves BlueSage's file as it was.
 

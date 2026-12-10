@@ -3,13 +3,14 @@ using System.Runtime.CompilerServices;
 
 namespace OutfitSlots
 {
-    // The game has 3 outfit slots, kept in its save (PlayerDataZip). This mod adds slots 4-9 and makes
-    // them real to the game: while you're on one, PlayerDataZip.SelectedStyleIndex holds its number
-    // (3-8) and StyleNames holds all 9 names, so the game's own outfit screen code handles every slot.
+    // The game has 3 outfit slots, kept in its save (PlayerDataZip). This mod adds slots 4 and up (as
+    // many as the Count setting says, 30 in all unless changed) and makes them real to the game: while
+    // you're on one, PlayerDataZip.SelectedStyleIndex holds its number (3 and up) and StyleNames holds
+    // every slot's name, so the game's own outfit screen code handles every slot.
     // Every read and write of "the selected slot's outfit" goes through
     // PlayerDataZip.CurrentCustomizationDataIDs, which Patches.cs points at this mod's file for
-    // slots 4-9. So whatever the game saves (closing the outfit screen, the lemonade hat) lands in the
-    // slot you're on, and you load back in wearing it.
+    // the mod's slots. So whatever the game saves (closing the outfit screen, the lemonade hat) lands
+    // in the slot you're on, and you load back in wearing it.
     //
     // The game's save file never sees more than 3 slots: while it's written, SelectedStyleIndex goes
     // back to the last of slots 1-3 you used and the extra names are left out (Deflate). The game
@@ -17,7 +18,13 @@ namespace OutfitSlots
     internal static class Slots
     {
         public const int GameSlots = 3;
-        public const int Total = 9;
+
+        // The most slots the Count setting allows, and the most this mod's file holds.
+        public const int Most = 30;
+
+        // How many slots there are in all, the game's 3 included: the Count setting, read once as
+        // the game starts (the outfit screen's rows and the save's names are built for this many).
+        public static int Total { get; private set; } = Most;
 
         public static readonly OutfitStore Store = new OutfitStore();
 
@@ -30,7 +37,18 @@ namespace OutfitSlots
         private static readonly ConditionalWeakTable<PlayerDataZip, StrongBox<int>> GameSlotOf =
             new ConditionalWeakTable<PlayerDataZip, StrongBox<int>>();
 
+        public static void SetTotal(int count)
+        {
+            Total = count <= GameSlots ? GameSlots + 1 : count > Most ? Most : count;
+        }
+
+        // The slots this mod adds, as the game numbers them: "4-30".
+        public static string Range => $"{GameSlots + 1}-{Total}";
+
         public static bool IsModSlot(int slot) => slot >= GameSlots && slot < Total;
+
+        // A slot this mod's file can hold, whether or not the Count setting reaches it now.
+        public static bool IsStoredSlot(int slot) => slot >= GameSlots && slot < Most;
 
         // ---- Loading ----
 
@@ -51,9 +69,10 @@ namespace OutfitSlots
             }
             GameSlotOf.Remove(zip);
             GameSlotOf.Add(zip, new StrongBox<int>(fileSlot));
-            zip.StyleNames = NineNames(zip.StyleNames);
+            zip.StyleNames = AllNames(zip.StyleNames);
 
-            // Back on the slot you had on, unless you changed slot without the mod since.
+            // Back on the slot you had on, unless you changed slot without the mod since. A slot
+            // above the Count setting isn't there any more, so you stay in the game's own slot.
             int wanted = Store.SelectedSlot;
             if (IsModSlot(wanted) && Store.GameSlot == fileSlot && Store.Outfit(wanted) != null)
             {
@@ -61,17 +80,17 @@ namespace OutfitSlots
             }
         }
 
-        // Makes sure a save has all 9 names, in case the game loaded it before the mod could add them.
+        // Makes sure a save has every slot's name, in case the game loaded it before the mod could add them.
         public static void EnsureNames(PlayerDataZip zip)
         {
             if (zip != null && (zip.StyleNames == null || zip.StyleNames.Count < Total))
             {
-                zip.StyleNames = NineNames(zip.StyleNames);
+                zip.StyleNames = AllNames(zip.StyleNames);
             }
         }
 
-        // The game's 3 names followed by this mod's 6.
-        private static List<string> NineNames(List<string> game)
+        // The game's 3 names followed by this mod's.
+        private static List<string> AllNames(List<string> game)
         {
             var names = new List<string>(Total);
             for (int i = 0; i < GameSlots; i++)

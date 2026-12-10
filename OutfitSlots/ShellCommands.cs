@@ -137,7 +137,7 @@ namespace OutfitSlots
             }
         }
 
-        // A slot by its number (1-9) or name. Slots count from 0 inside the mod.
+        // A slot by its number (from 1) or name. Slots count from 0 inside the mod.
         private static bool TrySlot(PlayerDataZip zip, string typed, out int slot, out string why)
         {
             why = null;

@@ -14,7 +14,7 @@ namespace OutfitSlots
     {
         public const string PluginGuid = "nelphei.ontogether.outfitslots";
         public const string PluginName = "Outfit Slots";
-        public const string PluginVersion = "0.1.4";
+        public const string PluginVersion = "0.2.0";
 
         internal static ManualLogSource Log;
         internal static Settings Settings;
@@ -26,6 +26,8 @@ namespace OutfitSlots
         {
             Log = Logger;
             Settings = new Settings(Config);
+            // Read once: the outfit screen's rows and the save's names are built for this many.
+            Slots.SetTotal(Settings.SlotCount.Value);
 
             if (BlueSage.SlotsOn())
             {
@@ -67,8 +69,19 @@ namespace OutfitSlots
 
             if (Slots.Active)
             {
-                Log.LogInfo($"{PluginName} {PluginVersion} loaded. Slots 4-9 are in the outfit screen's style list, " +
+                Log.LogInfo($"{PluginName} {PluginVersion} loaded. Slots {Slots.Range} are in the outfit screen's style list, " +
                     $"and {Settings.ToggleKey.Value} opens the quick-swap window. Saved in {Slots.Store.FilePath}.");
+                int kept = Slots.Store.KeptAbove();
+                if (kept > 0)
+                {
+                    Log.LogInfo($"{kept} more outfit{(kept == 1 ? " is" : "s are")} kept in slots above {Slots.Total}. " +
+                        "Raise Count in the settings file to get to them.");
+                }
+                if (Slots.Store.SelectedSlot >= Slots.Total)
+                {
+                    Log.LogInfo($"You had slot {Slots.Store.SelectedSlot + 1} on, which is above Count ({Slots.Total}), " +
+                        "so you start in the last of slots 1-3 you wore.");
+                }
             }
         }
 

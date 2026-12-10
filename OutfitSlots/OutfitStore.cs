@@ -8,14 +8,18 @@ using Newtonsoft.Json;
 
 namespace OutfitSlots
 {
-    // Slots 4-9, kept in BepInEx\config\OutfitSlots.json so you can back them up. Slots 1-3 stay in the
-    // game's own save. Outfits are stored the way the game stores slots 1-3 (CustomizationDataIDs3:
+    // Slots 4 and up, kept in BepInEx\config\OutfitSlots.json so you can back them up. Slots 1-3 stay in
+    // the game's own save. Outfits are stored the way the game stores slots 1-3 (CustomizationDataIDs3:
     // item IDs and colour numbers), with Json.NET like the game.
+    //
+    // The store has room for every slot up to Slots.Most, whatever the Count setting is: a slot above
+    // the setting isn't shown anywhere, but its name and outfit stay in the file, so lowering the
+    // setting never loses an outfit and raising it again brings them back.
     internal sealed class OutfitStore
     {
-        private const int Count = Slots.Total - Slots.GameSlots;
+        private const int Count = Slots.Most - Slots.GameSlots;
 
-        // The file's layout. Slot numbers are 1-9, as the game shows them.
+        // The file's layout. Slot numbers are 1-30, as the game shows them.
         private sealed class OutfitFile
         {
             public int Version = 1;
@@ -38,7 +42,7 @@ namespace OutfitSlots
         private readonly string[] _names = new string[Count];
         private readonly CustomizationDataIDs3[] _outfits = new CustomizationDataIDs3[Count];
 
-        // 0-8 and 0-2, like the game's SelectedStyleIndex.
+        // Counted from 0 like the game's SelectedStyleIndex: any slot, and one of the game's 3.
         public int SelectedSlot;
         public int GameSlot;
 
@@ -63,6 +67,20 @@ namespace OutfitSlots
 
         public void SetOutfit(int slot, CustomizationDataIDs3 outfit) => _outfits[slot - Slots.GameSlots] = outfit;
 
+        // How many outfits sit in slots above the Count setting: kept in the file, not shown.
+        public int KeptAbove()
+        {
+            int kept = 0;
+            for (int slot = Slots.Total; slot < Slots.Most; slot++)
+            {
+                if (Outfit(slot) != null)
+                {
+                    kept++;
+                }
+            }
+            return kept;
+        }
+
         public void Load()
         {
             if (!File.Exists(FilePath))
@@ -85,12 +103,12 @@ namespace OutfitSlots
                 {
                     return;
                 }
-                SelectedSlot = Clamp(file.SelectedSlot - 1, 0, Slots.Total - 1);
+                SelectedSlot = Clamp(file.SelectedSlot - 1, 0, Slots.Most - 1);
                 GameSlot = Clamp(file.GameSlot - 1, 0, Slots.GameSlots - 1);
                 foreach (SavedSlot saved in file.Slots ?? new List<SavedSlot>())
                 {
                     int slot = saved != null ? saved.Slot - 1 : -1;
-                    if (!Slots.IsModSlot(slot))
+                    if (!Slots.IsStoredSlot(slot))
                     {
                         continue;
                     }
@@ -129,8 +147,13 @@ namespace OutfitSlots
                     SelectedSlot = SelectedSlot + 1,
                     GameSlot = GameSlot + 1,
                 };
-                for (int slot = Slots.GameSlots; slot < Slots.Total; slot++)
+                for (int slot = Slots.GameSlots; slot < Slots.Most; slot++)
                 {
+                    // Every slot you have, and any above the Count setting that holds something.
+                    if (slot >= Slots.Total && Name(slot).Length == 0 && Outfit(slot) == null)
+                    {
+                        continue;
+                    }
                     file.Slots.Add(new SavedSlot { Slot = slot + 1, Name = Name(slot), Outfit = Outfit(slot) });
                 }
                 string json = JsonConvert.SerializeObject(file, Formatting.Indented);
@@ -178,6 +201,9 @@ namespace OutfitSlots
     // this mod stays off while they're switched on, and copies their outfits the first time it runs.
     internal static class BlueSage
     {
+        // BlueSage's slots stop at 9.
+        private const int Total = 9;
+
         private static readonly ConfigDefinition SlotsSetting = new ConfigDefinition("Avatar Styles", "EnableExtendedAvatarStyles");
 
         public static string SettingsFile => Path.Combine(Paths.ConfigPath, "com.bluesage.ontogether.qoltweaks.beta.cfg");
@@ -215,7 +241,8 @@ namespace OutfitSlots
             {
                 // Read with BepInEx's own parser. Nothing is written back to BlueSage's file.
                 var config = new ConfigFile(StylesFile, saveOnInit: false) { SaveOnConfigSet = false };
-                for (int slot = Slots.GameSlots; slot < Slots.Total; slot++)
+                // All of them, even past the Count setting: the store keeps what isn't shown.
+                for (int slot = Slots.GameSlots; slot < Total; slot++)
                 {
                     string section = "Style " + (slot + 1);
                     string name = config.Bind(section, "Name", "").Value ?? "";

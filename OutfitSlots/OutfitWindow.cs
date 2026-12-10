@@ -4,9 +4,10 @@ using UnityEngine;
 
 namespace OutfitSlots
 {
-    // The quick-swap window: all 9 outfit slots, click one to put it on. It sits in the bottom window
-    // stack (Shared/PanelStack.cs) and is drawn with Unity's immediate-mode GUI, laid out at 1080p
-    // and scaled to the screen. It steps aside while the outfit screen is open, which has its own list.
+    // The quick-swap window: all your outfit slots, click one to put it on. It sits in the bottom
+    // window stack (Shared/PanelStack.cs) and is drawn with Unity's immediate-mode GUI, laid out at
+    // 1080p and scaled to the screen. With more than 12 slots the list scrolls. It steps aside while
+    // the outfit screen is open, which has its own list.
     internal sealed class OutfitWindow : MonoBehaviour
     {
         private const string PanelId = "OutfitSlots";
@@ -15,6 +16,8 @@ namespace OutfitSlots
         private const float HeaderHeight = 24f;
         private const float RowHeight = 28f;
         private const float Gap = 3f;
+        private const int MostRows = 12;
+        private const float ScrollbarWidth = 16f;
         private const float StatusHeight = 22f;
         private const float NumberWidth = 26f;
         private const float TagWidth = 62f;
@@ -32,6 +35,10 @@ namespace OutfitSlots
         private bool _iconRightClicked;
         private int _picked = -1;
         private bool _screenOpen;
+
+        // The list's scroll position, and the worn slot it was last moved to show (-2: none yet).
+        private Vector2 _scroll;
+        private int _scrolledFor = -2;
 
         private string _status;
         private float _statusUntil;
@@ -90,6 +97,7 @@ namespace OutfitSlots
                 {
                     _open = !_open;
                     _status = null;
+                    _scrolledFor = -2;   // opens with the outfit you're wearing in view
                 }
                 if (next && Slots.Active)
                 {
@@ -194,7 +202,8 @@ namespace OutfitSlots
 
         private void DrawWindow()
         {
-            float listHeight = Slots.Total * RowHeight + (Slots.Total - 1) * Gap;
+            int rows = Mathf.Min(Slots.Total, MostRows);
+            float listHeight = rows * RowHeight + (rows - 1) * Gap;
             float height = Pad + HeaderHeight + Gap + listHeight + Gap + StatusHeight + Pad;
 
             Rect panel = PanelStack.Place(PanelId, PanelStack.OutfitSlotsOrder, new Vector2(Width, height));
@@ -232,9 +241,58 @@ namespace OutfitSlots
         {
             PlayerDataZip zip = Game.Data != null ? Game.Data.PlayerDataZip : null;
             int wearing = zip != null ? zip.SelectedStyleIndex : -1;
+
+            // More slots than rows that fit: the list scrolls (mouse wheel or the bar).
+            float contentHeight = Slots.Total * (RowHeight + Gap) - Gap;
+            bool scrolls = contentHeight > area.height + 0.5f;
+            float rowWidth = scrolls ? area.width - ScrollbarWidth - Gap : area.width;
+            Vector2 origin = scrolls ? Vector2.zero : area.position;
+            if (scrolls)
+            {
+                if (wearing != _scrolledFor)
+                {
+                    // On opening, and when your outfit changes: the one you're wearing is in view.
+                    _scrolledFor = wearing;
+                    ScrollTo(wearing, area.height);
+                }
+                _scroll = GUI.BeginScrollView(area, _scroll, new Rect(0f, 0f, rowWidth, contentHeight), false, false);
+            }
+            try
+            {
+                DrawRows(zip, wearing, origin, rowWidth);
+            }
+            finally
+            {
+                if (scrolls)
+                {
+                    GUI.EndScrollView();
+                }
+            }
+        }
+
+        // Scrolls just far enough that a slot's row is all in view.
+        private void ScrollTo(int slot, float viewHeight)
+        {
+            if (slot < 0)
+            {
+                return;
+            }
+            float top = slot * (RowHeight + Gap);
+            if (top < _scroll.y)
+            {
+                _scroll.y = top;
+            }
+            else if (top + RowHeight > _scroll.y + viewHeight)
+            {
+                _scroll.y = top + RowHeight - viewHeight;
+            }
+        }
+
+        private void DrawRows(PlayerDataZip zip, int wearing, Vector2 origin, float rowWidth)
+        {
             for (int slot = 0; slot < Slots.Total; slot++)
             {
-                var row = new Rect(area.x, area.y + slot * (RowHeight + Gap), area.width, RowHeight);
+                var row = new Rect(origin.x, origin.y + slot * (RowHeight + Gap), rowWidth, RowHeight);
                 bool on = slot == wearing;
                 if (GUI.Button(row, GUIContent.none, on ? _wearingStyle : _rowStyle))
                 {
