@@ -1,8 +1,8 @@
 ## 0.2.0
 
-- 30 outfit slots instead of 9. Your outfits in slots 4-9 stay where they are. Wearing a slot above 9 hasn't been tried in the game yet.
-- The outfit screen's style list shows 9 rows at a time. Turn the mouse wheel over it to move through the rest (a thin bar on its right edge shows where you are). It opens with the slot you're wearing in view. The quick-swap window's list scrolls too (that part hasn't been tried in the game yet).
-- New `Count` setting, if you'd like fewer slots: how many you have in all, from 4 to 30. It's under `[Slots]` in `BepInEx/config/nelphei.ontogether.outfitslots.cfg`, and the game needs a restart after you change it. The outfits in the slots above the number aren't lost: they stay in `OutfitSlots.json` and are back when you raise it again.
+- 30 outfit slots instead of 9. Your outfits in slots 4-9 stay where they are.
+- The outfit screen's style list shows 9 rows at a time. Turn the mouse wheel over it to move through the rest (a thin bar on its right edge shows where you are). It opens with the slot you're wearing in view. The quick-swap window's list scrolls too.
+- New `Count` setting, if you'd like fewer slots: how many you have in all, from 4 to 30. It's under `[Slots]` in `BepInEx/config/nelphei.ontogether.outfitslots.cfg`, and the game needs a restart after you change it. The outfits in the slots above the number aren't lost: they stay in `OutfitSlots.json` and are back when you raise it again. A number lower than 30 hasn't been tried in the game yet.
 
 ## 0.1.4
 
