@@ -159,6 +159,19 @@ namespace KittyTarot
             ".kkkkkkkk..",
         };
 
+        // The teacup knocked over, its mouth to the left: T tea, w china, P the heart on its side.
+        public static readonly string[] CupTipped =
+        {
+            "...kkkkk...",
+            "..kwwwwwkk.",
+            ".kTkwwwwwwk",
+            "kTTkwPwPwwk",
+            "kTTkwPPPwwk",
+            "kTTkwwPwwk.",
+            ".kTkwwwwk..",
+            "..kkkkkk...",
+        };
+
         // A little sword: w blade, y crossguard, P its jewel, p grip.
         public static readonly string[] PipSword =
         {

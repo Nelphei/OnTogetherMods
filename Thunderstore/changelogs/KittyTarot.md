@@ -1,3 +1,8 @@
+## 0.3.0
+
+- The number cards (two to ten of every suit) are little cat scenes now too, close to the classic Rider-Waite pictures, each with the right number of the suit's things in it: two cats sharing teacups under a winged heart, a kitten in a pink blanket ferried across with six swords, a gardener cat leaning on its hoe by a bush of star coins, and so on. The sad cards stay gentle: their cats are mopey, sleepy or flopped out, never hurt.
+- Not tried in the game yet.
+
 ## 0.2.0
 
 - Every card has its own picture now. The 22 major cards are little cat scenes: a calico kitten stepping off a cliff for The Fool, a tuxedo cat with the scales for Justice, a reaper kitty on a white pony for Death, and so on.

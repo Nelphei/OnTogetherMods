@@ -2,8 +2,9 @@ using System;
 
 namespace KittyTarot
 {
-    // The suits' cards: the aces (a cat's paw reaching out of a cloud with the suit's thing), the number
-    // cards (patterns of the suit's little symbol on its colours) and the court cards.
+    // The suits' cards: the aces (a cat's paw reaching out of a cloud with the suit's thing), the court
+    // cards, and the things both share with the number cards (whose scenes are in Wands.cs, Cups.cs,
+    // Swords.cs and Pentacles.cs, with their shared cats and scenery in Figures.cs).
     internal static partial class Scenes
     {
         private const int Wands = 0, Cups = 1, Swords = 2, Pentacles = 3;
@@ -16,66 +17,16 @@ namespace KittyTarot
 
         // ---- The number cards ----
 
-        // Where the symbols go on the cards 2 to 10, like on playing cards: left, middle and right columns.
-        private const int L = 14, M = 24, R = 35;
-
-        // The bottom middle is left for the kitten peeking up at the symbols.
-        private static readonly (int x, int y)[][] PipLayouts =
-        {
-            null,
-            null,
-            new[] { (M, 18), (M, 42) },
-            new[] { (L, 20), (R, 20), (M, 43) },
-            new[] { (L, 18), (R, 18), (L, 44), (R, 44) },
-            new[] { (L, 15), (R, 15), (M, 31), (L, 47), (R, 47) },
-            new[] { (L, 13), (R, 13), (L, 35), (R, 35), (L, 57), (R, 57) },
-            new[] { (L, 13), (R, 13), (M, 24), (L, 35), (R, 35), (L, 57), (R, 57) },
-            new[] { (L, 13), (R, 13), (M, 24), (L, 35), (R, 35), (M, 46), (L, 57), (R, 57) },
-            new[] { (L, 9), (R, 9), (L, 24), (R, 24), (M, 31), (L, 39), (R, 39), (L, 54), (R, 54) },
-            new[] { (L, 9), (R, 9), (M, 16), (L, 24), (R, 24), (L, 39), (R, 39), (M, 46), (L, 54), (R, 54) },
-        };
-
-        // The kittens that peek up from the bottom of the number cards: fur, eyes, and patches.
-        private static readonly (uint fur, Eyes eyes, uint patch)[] Peekers =
-        {
-            (Palette.White, Eyes.Open, Palette.Peach2),
-            (Palette.Peach2, Eyes.Happy, 0),
-            (Palette.Lav1, Eyes.Open, 0),
-            (Palette.Ink2, Eyes.Iris, 0),
-            (Palette.Cream, Eyes.Sleepy, 0),
-            (Palette.White, Eyes.Happy, Palette.Ink2),
-            (Palette.Butter1, Eyes.Open, Palette.Peach2),
-            (Palette.Lav2, Eyes.Happy, 0),
-            (Palette.Peach1, Eyes.Open, 0),
-        };
-
+        // The number cards, 2 to 10: each suit's little scenes are in its own file.
         private static Picture NumberCard(int suit, int n)
         {
-            var p = new Picture(W, H);
-            SuitSky(p, suit);
-
-            // A soft wallpaper of paw prints behind the symbols.
-            for (int row = 0; row < 6; row++)
+            switch (suit)
             {
-                for (int col = -1; col < 4; col++)
-                {
-                    p.Stamp(Sprites.PawSmall, col * 14 + (row % 2) * 7 + 3, row * 13 + 2, Palette.White);
-                }
+                case Wands: return WandsCard(n);
+                case Cups: return CupsCard(n);
+                case Swords: return SwordsCard(n);
+                default: return PentaclesCard(n);
             }
-            foreach ((int x, int y) in PipLayouts[n])
-            {
-                Pip(p, suit, x, y);
-            }
-
-            // A kitten peeking up from the bottom edge at them.
-            (uint fur, Eyes eyes, uint patch) = Peekers[(n - 2 + suit * 2) % Peekers.Length];
-            (int c, _) = CatHead(p, 18, 60, 30, 73, fur, eyes);
-            if (patch != 0)
-            {
-                p.Fill(Ellipse(17, 59, 22, 64).And(Ellipse(18, 60, 30, 73).Erode()), patch);
-            }
-            p.Blob(Ellipse(c - 11, 66, c - 6, 72).Or(Ellipse(c + 6, 66, c + 11, 72)), fur);
-            return p;
         }
 
         // A suit's little symbol centred on (cx, cy).
