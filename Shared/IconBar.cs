@@ -59,6 +59,7 @@ namespace OnTogetherMods.Shared
         public const int SongPlayerOrder = 60;
         public const int TraceOverlayOrder = 70;
         public const int ChatRangeOrder = 80;
+        public const int PassNotesOrder = 82;
         public const int DoomTogetherOrder = 85;
         public const int CardTableOrder = 87;
         public const int SoapBoxOrder = 88;

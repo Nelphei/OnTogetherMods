@@ -105,12 +105,13 @@ The mods haven't been tested on a Mac yet. Mac keyboards use the F keys for brig
 | [Soap Box](#soap-box) | 0.1.1, pre-release | Click the handheld icon | A tiny games console in a window: play little games (carts) on a pastel handheld, and make your own in its code editor | Only you (others see you playing a handheld without the mod) |
 | [Kitty Tarot](#kitty-tarot) | 0.3.0, pre-release | Click the moon cat icon | Tarot readings in a window with a deck of pastel cat cards: shuffle, wash and cut the deck, deal or pick your cards and turn them over | Only you |
 | [Room Hop](#room-hop) | 0.1.1, pre-release | Click the bunny icon | See the session list and your friends' sessions without leaving yours, hop straight to another one, follow a friend who hops, and keep favourite hosts | Only you |
+| [Pass Notes](#pass-notes) | 0.1.0, pre-release | Click the folded note icon | Private notes between you and one other player, sent straight to them through Steam and not through the game's chat | You and the player you write to |
 
 Every key can be changed in the mod's settings file (see [Settings](#settings)). The game itself uses no F keys. You don't need to remember them: every mod except Network Crash Fix also has an icon in the bottom-right corner of the screen (see [The icon row](#the-icon-row)).
 
 ### The icon row
 
-Each mod you've installed puts a small pixel-art icon in a row in the bottom-right corner: a camera for Photo Mode, two cheering friends for Emote Sync, a map pin for Teleport Spots, a palette for Name Designer, an ID card and pencil for Card Designer, a shirt for Outfit Slots, a desk for Desk Snap, someone sitting on a cloud for Focus Anywhere, music notes for Song Player, a picture for Trace Overlay, a speech bubble for Chat Range, a crossed-out eye for Quick Hide, a desk with rotors for Desk Swarm, a crown for Session Manager, a horned demon for Doom Together, two playing cards for Card Table, someone riding on a friend's head for Buddy Up, a shimmering soap bubble with a `>_` prompt for Bubble Shell, a pink handheld with bubbles rising off it for Soap Box, a purple cat face with a crescent moon for Kitty Tarot and a white bunny mid-hop for Room Hop. Network Crash Fix has no icon, since it's always on.
+Each mod you've installed puts a small pixel-art icon in a row in the bottom-right corner: a camera for Photo Mode, two cheering friends for Emote Sync, a map pin for Teleport Spots, a palette for Name Designer, an ID card and pencil for Card Designer, a shirt for Outfit Slots, a desk for Desk Snap, someone sitting on a cloud for Focus Anywhere, music notes for Song Player, a picture for Trace Overlay, a speech bubble for Chat Range, a crossed-out eye for Quick Hide, a desk with rotors for Desk Swarm, a crown for Session Manager, a horned demon for Doom Together, two playing cards for Card Table, someone riding on a friend's head for Buddy Up, a shimmering soap bubble with a `>_` prompt for Bubble Shell, a pink handheld with bubbles rising off it for Soap Box, a purple cat face with a crescent moon for Kitty Tarot, a white bunny mid-hop for Room Hop and a folded note sealed with a heart for Pass Notes. Network Crash Fix has no icon, since it's always on.
 
 - **Click** an icon to do what the mod's key does: open its window, start Photo Mode, or switch the mod on or off.
 - **Hover** over one to see its name, its key, and whether it's on.
@@ -153,6 +154,7 @@ The game has an eye button that hides its UI (top-right in the Normal window mod
 | Soap Box 0.1.1 | **Pre-release.** The window, the handheld, Bubble Pop and the code editor work. The copy saved when you change Bubble Pop, renaming carts, opening the carts folder (done a new way in 0.1.1), jumping to an error's line and typing `{ } [ ]` with AltGr haven't all been tried yet. Outside the game, the editor's typing, selecting, undo and cart files were checked, and so were the guards that stop a runaway cart |
 | Kitty Tarot 0.3.0 | **Pre-release.** Not tried in the game yet. Outside the game, shuffling, washing, cutting, dealing, picking and saving were checked over thousands of random rounds (every card always there exactly once), and every card was drawn to a picture to check the art |
 | Room Hop 0.1.1 | **Pre-release.** The window, the session list and the Friends tab's list work. Hopping, the notes, the Saved tab and the `rooms`, `hop`, `back` and `follow` commands for Bubble Shell aren't confirmed yet |
+| Pass Notes 0.1.0 | **Pre-release.** Tried in the game and working well so far; its parts haven't been checked one by one yet. Outside the game, the note format and the rules were checked with pretend players in a pretend session: finding who has the mod, notes arriving once and in order, "Not delivered", muted players, people leaving and coming back, floods and junk packets |
 
 The icon row's tray and arranging the row work, in every mod's newest version.
 
@@ -530,6 +532,24 @@ The session list, inside the world: see which sessions are open and which ones y
 With [Bubble Shell](#bubble-shell), `rooms` lists the open sessions (`rooms friends` the ones your Steam friends are in, `rooms cozy` the ones with "cozy" in their name), `hop 3` (or part of a session's name, or a session code) looks that session up and opens the "Hop to ...?" box, `hop yes` / `hop no` answer it, `back` hops back to the session you were in before, and `follow` takes up the newest note (`follow mika` the one about Mika). A host with other players in their session has to type `hop yes` twice.
 
 Only you need the mod (players without it can't tell the others where they hop, unless they're your Steam friend). Favourite hosts and recent sessions are saved in `BepInEx\config\RoomHop.json`. In the settings file, `Sort`, `Voice`, `HideFull` and `HideAsk` are the list's buttons (remembered as you change them), `RefreshSeconds` sets how often the lists look again, `FollowNotes` and `TellOthers` are the Friends tab's ticks, `NoteSeconds` sets how long a note stays, `WatchSeconds` sets how often it looks for favourite hosts with the window closed, and `WindowKey` sets a key to open the window (there's none by default, since other mods use every F key).
+
+### Pass Notes
+
+> **Pre-release:** tried in the game and working well so far, but its parts haven't been checked one by one yet. Outside the game, the note format and the rules were checked with pretend players in a pretend session.
+
+Private notes between you and one other player in your session. A note goes straight from your game to theirs through Steam. It never goes through the game's chat, so the session's host and the other players' games never get it, and it doesn't show in chat logs. Click the folded note icon to open the window.
+
+- **Who you can write to:** the left side lists the players in your session who have Pass Notes. Both of you need the mod. Click a name to see your notes with them.
+- **Writing:** type in the box and press Enter, or click **Pass**. While you're typing, the game ignores the keys, so you don't walk off; Esc or a click outside the window gives them back. The box grows as a long note wraps, up to five lines, and scrolls after that. A note can be 1000 letters long and is one piece of text (line breaks in pasted text become spaces), and you can pass 6 notes in 5 seconds.
+- **Reading:** your notes are on the right, theirs on the left, and the mouse wheel scrolls back. One of your notes is paler until the other game says it arrived. If no answer comes within 15 seconds, it turns red with "Not delivered" under it.
+- **When a note arrives** and you aren't looking at that conversation, the icon gets a dot, the player's row shows how many notes are unread, and "Note from ..." shows at the top of the screen for a few seconds. That message never shows what the note says. Opening the window takes you to the newest unread note.
+- **Nothing is saved:** notes are kept only while you're in the session. Leaving it forgets all of them, and they're never written to a file or to the log.
+- **Players you've muted or ignored** in the game's player list can't pass you notes: theirs are dropped, and their game shows "Not delivered". Notes from anyone outside your session never get through.
+- **Plain text:** notes show exactly as written. Colour and size tags show as typed, and the game's bad word filter isn't used on notes.
+
+How private is it? The notes travel on Steam's newer messaging system. Valve relays it through its own network, so the two of you don't learn each other's IP address, and describes it as strongly encrypted. The player you write to can still screenshot or copy what you wrote, so think of it as private from the rest of the session, not as a secret.
+
+You and the player you write to both need the mod. In the settings file, `ShowNotice` switches the "Note from ..." message off, and `WindowKey` sets a key to open the window (there's none by default, since other mods use every F key).
 
 ## Settings
 

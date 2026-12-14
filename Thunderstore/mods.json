@@ -90,6 +90,10 @@
     "RoomHop": {
       "name": "Room_Hop",
       "description": "See the session list and your friends' sessions without leaving yours, and hop straight to another one: search and filters, ask-to-join while you keep playing, join by code, and a Follow note when a friend hops. Only you need it."
+    },
+    "PassNotes": {
+      "name": "Pass_Notes",
+      "description": "Private notes between you and one other player in your session. They go straight to that player through Steam, never through the game's chat, and nothing is saved. Both of you need the mod."
     }
   }
 }
