@@ -1,3 +1,7 @@
+## 0.3.1
+
+- The gear button at the end of the icon row can hide until you need it. Right-click the gear to arrange the icons and tick **Hide the gear until the mouse is near**: the gear fades out, and comes back when the mouse is near the icon row or the corner of the screen. Its place stays empty, so the icons never move. Tried in the game and works.
+
 ## 0.3.0
 
 - Colour what you say in chat. On the Name tab, click the new **hi** tile after the colon tile and pick a colour, then click **Apply name**: every message you send shows in that colour in the chat box, and other players see it without the mod. Speech bubbles keep their own colour.
