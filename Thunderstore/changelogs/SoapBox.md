@@ -1,3 +1,7 @@
+## 0.1.2
+
+- The gear button at the end of the icon row can hide until you need it. Right-click the gear to arrange the icons and tick **Hide the gear until the mouse is near**: the gear fades out, and comes back when the mouse is near the icon row or the corner of the screen. Its place stays empty, so the icons never move. Tried in the game and works.
+
 ## 0.1.1
 
 - Takes the code for running programs, deleting files and closing the game out of the Lua interpreter Soap Box uses. Carts never had access to it, and now it isn't in the mod at all.

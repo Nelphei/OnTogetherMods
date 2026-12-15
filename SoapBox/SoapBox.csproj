@@ -14,7 +14,7 @@
   <PropertyGroup>
     <AssemblyName>SoapBox</AssemblyName>
     <RootNamespace>SoapBox</RootNamespace>
-    <Version>0.1.1</Version>
+    <Version>0.1.2</Version>
     <!-- MoonSharp's .NET Standard code paths. -->
     <DefineConstants>$(DefineConstants);DOTNET_CORE</DefineConstants>
     <!-- MoonSharp\ is other people's code, kept as it was: its unused variables, hidden members and
