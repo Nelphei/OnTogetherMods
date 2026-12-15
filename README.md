@@ -92,19 +92,19 @@ The mods haven't been tested on a Mac yet. Mac keyboards use the F keys for brig
 | [Desk Snap](#desk-snap) | 0.2.6, pre-release | Sit at your desk (F3 turns it on/off) | Your desk lines up beside a friend's, with a small gap | Only you (others see the row without the mod) |
 | [Chat Range](#chat-range) | 0.2.6, pre-release | Open chat on its Local tab | Lists who's close enough to see your local chat messages | Only you |
 | [Name Designer](#name-designer) | 0.3.1, pre-release | F4, or opens by itself at Create Session | Colour each letter of your name (and the colon after it and what you say in chat) or a session name, with a preview and 5 presets each | Only you (everyone sees the colours without the mod) |
-| [Card Designer](#card-designer) | 0.1.3, pre-release | Click the ID card icon, or **Design card** on the game's ID card | Style the lines of your ID card like in a word processor (bold, colours, highlights, sizes, emoji and symbols), with a preview of the card other players see | Only you (everyone sees your card without the mod) |
+| [Card Designer](#card-designer) | 0.1.3 | Click the ID card icon, or **Design card** on the game's ID card | Style the lines of your ID card like in a word processor (bold, colours, highlights, sizes, emoji and symbols), with a preview of the card other players see | Only you (everyone sees your card without the mod) |
 | [Outfit Slots](#outfit-slots) | 0.2.1 | F2, or the outfit screen's style list | 27 more outfit slots (30 in all, or fewer with a setting), and a window to swap outfits with one click | Only you (everyone sees your outfit without the mod) |
 | [Quick Hide](#quick-hide) | 0.1.2 | F10, in split screen and mini mode | Hides the whole game at once (world, characters and UI) and brings it back | Only you |
 | [Network Crash Fix](#network-crash-fix) | 0.1.1, pre-release | Nothing to open, it's always on | Stops a crash in the game's networking code (seen on a Mac) | Only you |
 | [Desk Swarm](#desk-swarm) | 0.3.4, pre-release | F11 | Fly your desk around, and fly in formation with friends like a drone swarm | Only you to fly (others see it without the mod); everyone in a swarm needs it |
-| [Session Manager](#session-manager) | 0.1.4, pre-release | Click the crown icon while you host | Run your session: rename it, change how many can join (past 16), lock it, kick and ban players, and answer join requests | Only the host (players who join don't need it) |
+| [Session Manager](#session-manager) | 0.1.4 | Click the crown icon while you host | Run your session: rename it, change how many can join (past 16), lock it, kick and ban players, and answer join requests | Only the host (players who join don't need it) |
 | [Doom Together](#doom-together) | 0.1.2, pre-release | Click the demon icon | Play DOOM in a window over the game (Freedoom comes with it), while your character plays a handheld console | Only you (others see you playing without the mod) |
-| [Card Table](#card-table) | 0.2.1, pre-release | Click the cards icon | Card games in a window, with pixel-art cards: Solitaire, and Go Fish at tables with other players and computer players | Only you for Solitaire; everyone at a Go Fish table |
-| [Buddy Up](#buddy-up) | 0.2.2, pre-release | Click the buddies icon | Pair up with a friend, then ride on their head, walk together and sit down side by side | You and your buddy (everyone sees it without the mod) |
-| [Bubble Shell](#bubble-shell) | 0.1.1, pre-release | The ` key | A dev console that drops down from the top: type commands to teleport, sit, emote, look things up, play with silly looks and more | Only you |
+| [Card Table](#card-table) | 0.2.1 | Click the cards icon | Card games in a window, with pixel-art cards: Solitaire, and Go Fish at tables with other players and computer players | Only you for Solitaire; everyone at a Go Fish table |
+| [Buddy Up](#buddy-up) | 0.2.2 | Click the buddies icon | Pair up with a friend, then ride on their head, walk together and sit down side by side | You and your buddy (everyone sees it without the mod) |
+| [Bubble Shell](#bubble-shell) | 0.1.1 | The ` key | A dev console that drops down from the top: type commands to teleport, sit, emote, look things up, play with silly looks and more | Only you |
 | [Soap Box](#soap-box) | 0.1.2, pre-release | Click the handheld icon | A tiny games console in a window: play little games (carts) on a pastel handheld, and make your own in its code editor | Only you (others see you playing a handheld without the mod) |
-| [Kitty Tarot](#kitty-tarot) | 0.3.1, pre-release | Click the moon cat icon | Tarot readings in a window with a deck of pastel cat cards: shuffle, wash and cut the deck, deal or pick your cards and turn them over | Only you |
-| [Room Hop](#room-hop) | 0.1.2, pre-release | Click the bunny icon | See the session list and your friends' sessions without leaving yours, hop straight to another one, follow a friend who hops, and keep favourite hosts | Only you |
+| [Kitty Tarot](#kitty-tarot) | 0.3.1 | Click the moon cat icon | Tarot readings in a window with a deck of pastel cat cards: shuffle, wash and cut the deck, deal or pick your cards and turn them over | Only you |
+| [Room Hop](#room-hop) | 0.1.2 | Click the bunny icon | See the session list and your friends' sessions without leaving yours, hop straight to another one, follow a friend who hops, and keep favourite hosts | Only you |
 | [Pass Notes](#pass-notes) | 0.1.0, pre-release | Click the folded note icon | Private notes between you and one other player, sent straight to them through Steam and not through the game's chat | You and the player you write to |
 
 Every key can be changed in the mod's settings file (see [Settings](#settings)). The game itself uses no F keys. You don't need to remember them: every mod except Network Crash Fix also has an icon in the bottom-right corner of the screen (see [The icon row](#the-icon-row)).
@@ -141,19 +141,19 @@ The game has an eye button that hides its UI (top-right in the Normal window mod
 | Desk Snap 0.2.6 | **Pre-release.** Snapping works on your own screen, and so do styled names in its message, 0.2.0's icon and hiding with the game's eye button in every window mode. 0.1.4 puts you at exactly your friend's height and allows rows in the air, 0.1.3 fixes other players seeing you in the wrong spot, and 0.1.2 moves the message text into code shared with Emote Sync. None of these has been tried yet, and neither has 0.2.5's `snap` command for Bubble Shell |
 | Chat Range 0.2.6 | **Pre-release.** 0.2.0's icon works, and so does hiding with the game's eye button in every window mode. The list itself and 0.2.5's `range` command for Bubble Shell haven't been tried in the game yet |
 | Name Designer 0.3.1 | **Pre-release.** Colouring your name works, and so do 0.2.0's colon colour, 0.3.0's chat text colour, the icon and hiding with the game's eye button in every window mode. The Session tab, presets, 0.2.3's designing in Session Manager's name box and 0.2.4's opening beside Card Designer haven't been tried in the game yet |
-| Card Designer 0.1.3 | **Pre-release.** Opening the window on the game's ID card page works, and so does 0.1.1's Symbols tab fix. The styling tools, the game's emoji, presets, **Apply card** reaching other players and the Name Designer link haven't all been confirmed yet |
+| Card Designer 0.1.3 | Works, including 0.1.1's Symbols tab fix |
 | Outfit Slots 0.2.1 | Works, including staying in your slot after a restart, hiding with the game's eye button in every window mode, and 0.2.0's 30 slots: the outfit screen's list (the scrolling and the numbers 10-30), wearing a slot above 9 and the quick-swap window's scrolling. Not yet checked with other players watching. Setting `Count` lower than 30 and 0.1.4's `outfit` command for Bubble Shell haven't been tried yet |
 | Quick Hide 0.1.2 | Works, in split screen and mini mode |
 | Network Crash Fix 0.1.1 | **Pre-release.** Not tried in the game yet |
 | Desk Swarm 0.3.4 | **Pre-release.** 0.2.0 works, including its new flying and landing shapes, and so do 0.3.0's flying through buildings on your own and 0.3.2's fix for leaving a session while flying. Followers flying through buildings with you, 0.3.3's `swarm` command for Bubble Shell and flying on after a teleport haven't been tried yet |
-| Session Manager 0.1.4 | **Pre-release.** Opening the window and renaming work (0.1.2 fixed the new name not showing in the player list). The rest, and 0.1.3's host commands for Bubble Shell, haven't been tried in the game yet |
+| Session Manager 0.1.4 | Works, including renaming (0.1.2 fixed the new name not showing in the player list). Sessions bigger than 16 players and 0.1.3's host commands for Bubble Shell haven't been tried yet |
 | Doom Together 0.1.2 | **Pre-release.** DOOM plays in the game, your character sits down with the handheld console, and the volume slider works. Moving the window, the controls card, saves and the rest haven't all been tried yet |
-| Card Table 0.2.1 | **Pre-release.** Solitaire works in the game; its "You won!" box hasn't been seen yet, since nobody has won a game in it so far. Go Fish hasn't been tried in the game yet. Outside the game, the Solitaire rules were checked over thousands of random games, and Go Fish's rules, computer players and tables over thousands of random games and a simulated session of four players |
-| Buddy Up 0.2.2 | **Pre-release.** 0.1.0's riding and walking were tried in the game; 0.2.0's fixes and 0.2.1's `buddy`, `ride` and `walk` commands for Bubble Shell haven't been yet |
-| Bubble Shell 0.1.1 | **Pre-release.** Opening it and its look work (the slide, the pixel font, the colours and the bubbles). The commands haven't all been tried yet. Outside the game, the commands' typing, aliases, binds, Tab completion, history and the animated commands were checked |
+| Card Table 0.2.1 | Works: Solitaire, and Go Fish at tables with other players and with computer players. Solitaire's "You won!" box hasn't been seen yet, since nobody has won a game in it so far. Outside the game, the Solitaire rules were checked over thousands of random games, and Go Fish's rules, computer players and tables over thousands of random games and a simulated session of four players |
+| Buddy Up 0.2.2 | Works, including 0.2.0's fixes. 0.2.1's `buddy`, `ride` and `walk` commands for Bubble Shell haven't been tried yet |
+| Bubble Shell 0.1.1 | Works, including its look (the slide, the pixel font, the colours and the bubbles) and many of its commands. Most of the commands other mods add to it haven't been tried yet. Outside the game, the commands' typing, aliases, binds, Tab completion, history and the animated commands were checked |
 | Soap Box 0.1.2 | **Pre-release.** The window, the handheld, Bubble Pop and the code editor work. The copy saved when you change Bubble Pop, renaming carts, opening the carts folder (done a new way in 0.1.1), jumping to an error's line and typing `{ } [ ]` with AltGr haven't all been tried yet. Outside the game, the editor's typing, selecting, undo and cart files were checked, and so were the guards that stop a runaway cart |
-| Kitty Tarot 0.3.1 | **Pre-release.** Not tried in the game yet. Outside the game, shuffling, washing, cutting, dealing, picking and saving were checked over thousands of random rounds (every card always there exactly once), and every card was drawn to a picture to check the art |
-| Room Hop 0.1.2 | **Pre-release.** The window, the session list and the Friends tab's list work. Hopping, the notes, the Saved tab and the `rooms`, `hop`, `back` and `follow` commands for Bubble Shell aren't confirmed yet |
+| Kitty Tarot 0.3.1 | Works. Outside the game, shuffling, washing, cutting, dealing, picking and saving were checked over thousands of random rounds (every card always there exactly once), and every card was drawn to a picture to check the art |
+| Room Hop 0.1.2 | Works. The `rooms`, `hop`, `back` and `follow` commands for Bubble Shell haven't been tried yet |
 | Pass Notes 0.1.0 | **Pre-release.** Passing notes was tried in the game and works. The chat-style notes box shows in the game, but dragging it, the Notes tab in the chat box and the note button in mini mode haven't been confirmed yet. Outside the game, the note format and the rules were checked with pretend players in a pretend session: finding who has the mod, notes arriving once and in order, "Not delivered", muted players, people leaving and coming back, floods and junk packets |
 
 The icon row's tray and arranging the row work, in every mod's newest version, and so does hiding the gear until the mouse is near (one mod that has it is enough for the whole row).
@@ -285,8 +285,6 @@ The colours are the same colour tags players can type into their names by hand, 
 
 ### Card Designer
 
-> **Pre-release:** opening the window on the game's ID card page works, and so does 0.1.1's Symbols tab fix. The styling tools, the game's emoji, presets, **Apply card** reaching other players and the Name Designer link haven't all been confirmed in the game yet.
-
 Style the lines of your ID card (the card other players see when they click you) the way you would in a word processor. Click the ID card icon, or the **Design card** button on the game's own ID card page (on the main menu or in a world), to open the window.
 
 - **The typing box** holds one line of your card and shows the styling as you type, in the card's own lettering and colours. **Enter** starts a new line.
@@ -371,8 +369,6 @@ With [Bubble Shell](#bubble-shell), `swarm` shows what's going on, `swarm fly` /
 
 ### Session Manager
 
-> **Pre-release:** only opening the window and renaming have been tried in the game so far. Sessions bigger than 16 players haven't been tried at all, and 0.1.3's host commands for [Bubble Shell](#bubble-shell) haven't been tried yet.
-
 Tools for running a session you host. Click the crown icon to open the window. It's greyed out unless you're the host, and players who join your session don't need the mod. The window has four tabs:
 
 - **Session** changes the session while it's running: its name, how many players it takes (Shift-click the arrows to jump by 10), **Public** (in everyone's session list) or **Private** (only friends and invites see it), **Ask to join**, and the game's tags (Focus, Mature, Chill, Break, Modded). Changes reach new players straight away, and everyone already in the session stays. A new name shows in the player list of everyone who has Session Manager (you included); players without it see it once they rejoin, since the game only reads the name when you arrive. **Locked** lets no one new in until you untick it. **Invite friends** opens Steam's invite window. **Save setup** remembers the name, size, listing, joining and tags, and **Use saved** puts them all back in a later session.
@@ -411,8 +407,6 @@ In the settings file, `Volume` is the speaker slider's setting (on top of DOOM's
 
 Card games in a window over the game, with the mod's own pixel-art cards to match the icon row. Click the cards icon to open it, and pick a game from the tabs in its title row: Solitaire, or Go Fish with other players.
 
-> **Pre-release:** Go Fish hasn't been tried in the game yet (its rules, computer players and tables were checked outside the game). Solitaire works.
-
 - **Solitaire.** The classic kind (Klondike). Build the four piles at the top right up from Ace to King, one suit each. In the seven piles below, stack cards downwards in alternating colours (red on black, black on red); you can move a run of cards together, and only a King (or a run starting with one) goes on an empty pile.
 - **Playing.** Drag a card, with the cards on it, onto a pile, or just click it to send it where it fits (up top first, if it can go there). Click the deck at the top left to turn cards over, and click its empty spot to turn the pile back over. **Draw 1** / **Draw 3** picks how many cards the deck turns over, straight away. **Undo** takes back as many moves as you like. **Auto-finish** shows up once no card is face down and it can finish the game for you.
 - **Your game keeps.** Close the window, or the game, and your game is waiting next time, clock included (it only runs while the window is open). **Stats** shows games played and won, your winning streak, best time and fewest moves. A game counts as played from its first move, and starting a new one before you've won ends your streak, so **New game** asks for a second click.
@@ -423,8 +417,6 @@ Card games in a window over the game, with the mod's own pixel-art cards to matc
 Only you need the mod for Solitaire; everyone at a Go Fish table needs it. The Solitaire game in progress and both games' stats are kept in `BepInEx\config\CardTable.json` (Go Fish games aren't saved). In the settings file, `Game` is the tab you last picked, `Players` is how many seats a Go Fish table you start has, `DrawThree` is the Draw button's setting, `Animations` turns off the cards sliding and the dealing animation, `Size` is the M / L button, `WindowX` and `WindowY` are where you dragged the window (-1 keeps it with the other windows), `HelpSeen` (one for each game) set back to false shows the how-to-play card by itself again, and `WindowKey` sets a key to open the window (there's none by default, since other mods use every F key).
 
 ### Buddy Up
-
-> **Pre-release:** 0.1.0's riding and walking were tried in the game; 0.2.0's fixes and 0.2.1's commands for [Bubble Shell](#bubble-shell) haven't been yet.
 
 Pair up with a friend, then ride around on their head, walk together and sit down side by side. Click the buddies icon to open the window.
 
@@ -443,8 +435,6 @@ In the settings file, `RideHeight` is the riding height, `RideActivity` and `Rid
 With [Bubble Shell](#bubble-shell), `buddy` shows your buddies, `buddy <name>` asks someone (or says yes), `buddy no <name>` / `buddy bye <name>`, `ride <buddy>`, `walk <buddy>`, `buddy stop` and `buddy shake`.
 
 ### Bubble Shell
-
-> **Pre-release:** opening it and its look work; the commands haven't all been tried in the game yet.
 
 A dev console, like the ones in old PC games: press the **`** key (left of 1 on US keyboards) or click the bubble icon, and a dark panel drops down from the top of the screen with soft teal pixel text and little bubbles drifting up behind it. Type a command and press **Enter**. Press **`** or **Esc** to close it.
 
@@ -495,8 +485,6 @@ Only you need the mod. In the settings file, `Shell` is the handheld's colour, `
 
 ### Kitty Tarot
 
-> **Pre-release:** not tried in the game yet.
-
 Tarot readings in a window, with a deck of 78 pastel cat cards: the 22 major cards, and wands, cups, swords and pentacles, each suit in its own colour. Click the moon cat icon to open it. It doesn't tell you what the cards mean: you read them yourself, from the card, its spot in the spread and which way up it lies.
 
 Every card has its own pixel-art picture. The major cards are little cat scenes, close to the classic Rider-Waite pictures so you'll know them: a calico kitten stepping off a cliff for The Fool, a reaper kitty on a white pony for Death, a sleepy full moon with two cats singing up at it for The Moon. The suits' things are heart-tipped wands, teacups, little swords and star coins. On the aces a cat's paw reaches out of a cloud with the suit's thing; the court cards are kittens in feathered caps (Pages), cats riding a white pony (Knights) and crowned cats on their thrones (Queens and Kings); the number cards are little scenes too, each with the right number of the suit's things in it: two cats sharing teacups under a winged heart, a kitten in a pink blanket ferried across with six swords, a gardener cat leaning on its hoe by a bush of star coins. The sad cards stay gentle: their cats are mopey, sleepy or flopped out, never hurt.
@@ -514,8 +502,6 @@ Only you need the mod. Your deck and the reading on the table are kept in `BepIn
 **Credits.** The text on the cards uses [Monogram](https://datagoblin.itch.io/monogram), a free pixel font by datagoblin (CC0).
 
 ### Room Hop
-
-> **Pre-release:** the window, the session list and the Friends tab's list work. Hopping, the notes, the Saved tab and the commands for [Bubble Shell](#bubble-shell) aren't confirmed in the game yet.
 
 The session list, inside the world: see which sessions are open and which ones your friends are in, and hop straight to one, without going back to the main menu. Click the bunny icon to open it (right-click opens it on the Friends tab).
 
