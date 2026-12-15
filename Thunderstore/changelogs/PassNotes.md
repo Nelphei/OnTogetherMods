@@ -1,3 +1,12 @@
+## 0.2.0
+
+- Block a player: click **block** after their name in the People list, or at the top of your notes with them, then click again. Their notes stop reaching you, in this session and every later one, until you unblock them. They aren't told. The list is kept in `PassNotes.json`.
+- Choose who can pass you notes, near the bottom of the People list: anyone here, Steam friends and [Buddy Up](https://github.com/Nelphei/OnTogetherMods#buddy-up) buddies, or nobody. Someone you've passed a note to can always answer it. Players with 0.2.0 see "(friends only)" or "(not taking notes)" by your name.
+- The typing box has a thin pink edge, so you can tell it from the chat's.
+- In mini mode with the UI hidden completely, you can pick whether a new note brings up the note button (**alert me**) or not (**do not disturb**), near the bottom of the People list.
+- Works with 0.1.0: you can pass notes to a player who still has it, and block them.
+- None of these have been tried in the game yet. Outside the game, the blocking and who-can-write rules were checked with pretend players.
+
 ## 0.1.0
 
 - First version: private notes between you and one other player in your session who has the mod.

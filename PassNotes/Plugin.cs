@@ -11,7 +11,7 @@ namespace PassNotes
     {
         public const string PluginGuid = "nelphei.ontogether.passnotes";
         public const string PluginName = "Pass Notes";
-        public const string PluginVersion = "0.1.0";
+        public const string PluginVersion = "0.2.0";
 
         internal static ManualLogSource Log;
         internal static Settings Settings;
