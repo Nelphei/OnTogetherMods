@@ -53,10 +53,75 @@ namespace PassNotes
             return PlayerNames.Plain(string.IsNullOrEmpty(steamName) ? "Someone" : steamName);
         }
 
+        private static readonly Dictionary<ulong, string> ChatNames = new Dictionary<ulong, string>();
+
+        // A player's name the way the game's chat writes it in front of a message. Tags the name
+        // leaves open are closed after it, all but colours: the game's chat lets those run on into
+        // the colon and the message (TextChannelManager.AddMessageUI writes
+        // "<color>name:</color> text"), which is how Name Designer colours a player's colon and
+        // chat text. Only in the world.
+        public static string ChatName(ulong id)
+        {
+            try
+            {
+                PlayerPanelController panel = NetworkSingleton<PlayerPanelController>.I;
+                if (panel != null && panel.PlayerSteamIDs != null && panel.PlayerControllers != null)
+                {
+                    int i = panel.PlayerSteamIDs.IndexOf(id.ToString());
+                    PlayerController player = i >= 0 && i < panel.PlayerControllers.Count ? panel.PlayerControllers[i] : null;
+                    string tag = player != null && player.PlayerNameText != null ? player.PlayerNameText.text : null;
+                    if (!string.IsNullOrWhiteSpace(tag))
+                    {
+                        tag = tag.Trim();
+                        // ForText only ever adds closing tags at the end.
+                        string closers = PlayerNames.ForText(tag).Substring(tag.Length).Replace("</color>", "");
+                        ChatNames[id] = tag + closers;
+                        return tag + closers;
+                    }
+                }
+            }
+            catch (Exception)
+            {
+                // No player list yet.
+            }
+            return ChatNames.TryGetValue(id, out string seen) ? seen : PlayerName(id);
+        }
+
         // Names are forgotten with the session's notes.
         public static void ForgetNames()
         {
             NameTags.Clear();
+            ChatNames.Clear();
+        }
+
+        // True while Photo Mode is on (the mod, if it's installed). Photo Mode hides the row of mod
+        // icons every frame it's on, and leaves this note for the icon row (Shared/IconBar.cs, HideRow).
+        public static bool PhotoModeOn =>
+            AppDomain.CurrentDomain.GetData("OnTogetherMods.IconBar.HiddenUntil") is int until && UnityEngine.Time.frameCount <= until;
+
+        // The colour the game's chat gives this player's name (GameSettings.MessageOthersColors, by
+        // their place in the player list), as six hex digits. Only in the world.
+        public static string ChatColour(ulong id)
+        {
+            try
+            {
+                PlayerPanelController panel = NetworkSingleton<PlayerPanelController>.I;
+                List<string> colours = ScriptableSingleton<GameSettings>.I.MessageOthersColors;
+                int i = panel != null && panel.PlayerSteamIDs != null ? panel.PlayerSteamIDs.IndexOf(id.ToString()) : -1;
+                if (i >= 0 && colours != null && colours.Count > 0)
+                {
+                    string colour = colours[i % colours.Count];
+                    if (!string.IsNullOrEmpty(colour) && colour.Length == 6)
+                    {
+                        return colour;
+                    }
+                }
+            }
+            catch (Exception)
+            {
+                // No player list yet.
+            }
+            return "F0A8B8";
         }
 
         // True while the chat box is open (only looked up on a key press).

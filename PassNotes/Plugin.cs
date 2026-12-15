@@ -23,7 +23,10 @@ namespace PassNotes
             Log = Logger;
             Settings = new Settings(Config);
 
-            new Harmony(PluginGuid).PatchAll();
+            var harmony = new Harmony(PluginGuid);
+            harmony.PatchAll();
+            // For the Notes tab in the game's chat box. Without them only that layout is lost.
+            TabPatches.Apply(harmony);
             // Stops clicks on the row of mod icons reaching the game. Done once, by whichever
             // mod loads first.
             IconBar.Patch();
@@ -32,10 +35,10 @@ namespace PassNotes
             _host = new GameObject("PassNotes");
             _host.hideFlags = HideFlags.HideAndDontSave;
             DontDestroyOnLoad(_host);
-            _host.AddComponent<NotesWindow>();
+            _host.AddComponent<NotesHost>();
 
             string key = Settings.WindowKey.Value == KeyCode.None ? "" : $" (or press {Settings.WindowKey.Value})";
-            Log.LogInfo($"{PluginName} {PluginVersion} loaded. Click the folded note icon{key} in a session.");
+            Log.LogInfo($"{PluginName} {PluginVersion} loaded. Click the note button or the folded note icon{key} in a session.");
         }
 
         private void OnDestroy()

@@ -18,6 +18,8 @@ namespace PassNotes
         public NoteState State;
         // When it was sent or arrived, on the notebook's clock (seconds).
         public double At;
+        // The same moment by this computer's clock, for the time shown in front of the note.
+        public readonly DateTime Clock = DateTime.Now;
 
         // The window's layout for this note, worked out once per width and font (not part of the rules).
         public float LaidFor = -1f;

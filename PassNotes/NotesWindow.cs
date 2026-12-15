@@ -7,8 +7,11 @@ using UnityEngine;
 
 namespace PassNotes
 {
-    // The Pass Notes window: the players in your session who have the mod on the left, the notes
-    // you've passed with the one you picked on the right, and a box to write the next one.
+    // The plain Pass Notes window (the Window layout): the players in your session who have the mod on
+    // the left, the notes you've passed with the one you picked on the right, and a box to write the
+    // next one. It's used when the Layout setting says so, and when the notes box can't be made from
+    // the game's chat box (ChatTwin). NotesHost owns the session and the icon, and says when this
+    // window is the one in use (Active).
     //
     // Names and notes are drawn on a TextMeshPro canvas (NotesCanvas); the buttons and the typing box
     // are Unity's immediate-mode GUI on top of it. Clicks are noted in OnGUI and acted on in Update.
@@ -65,16 +68,21 @@ namespace PassNotes
 
         private static NotesWindow _instance;
 
-        // Read by the patches. True while you type a note, so the game ignores the keys. A window
+        // True while you type a note, so the game ignores the keys (see NotesHost.HoldsKeys). A window
         // hidden with the game's eye button (PanelStack.Hidden) gives them back.
-        internal static bool HoldsKeys => _instance != null && _instance._open && _instance._typing && !PanelStack.Hidden;
+        internal bool HoldsKeysNow => _open && _typing && !PanelStack.Hidden;
 
-        // Read by the patches. True while the mouse is over the window, so clicks don't reach the world.
+        // True while the mouse is over the window, so clicks don't reach the world.
         internal static bool IsMouseOver { get; private set; }
+
+        // Set by NotesHost: this window is how the notes show right now.
+        internal bool Active;
+
+        internal bool IsOpen => _open;
 
         private static Settings S => Plugin.Settings;
 
-        private readonly NoteNet _net = new NoteNet();
+        private NoteNet _net;
         private Notebook _book;
 
         private bool _open;
@@ -102,7 +110,6 @@ namespace PassNotes
         private bool _sizedFits;
 
         private static readonly char[] LineBreaks = { '\n', '\r', '\t' };
-        private bool _iconClicked;
         // Clicks in the window, acted on in Update (outside the GUI pass).
         private readonly List<Action> _clicks = new List<Action>();
 
@@ -138,17 +145,13 @@ namespace PassNotes
         {
             _instance = this;
             _blocker = new ClickBlocker(PanelStack.CanvasPrefix + "PassNotes ClickBlocker");
+        }
 
-            _book = new Notebook(_net)
-            {
-                Accepts = player => !Game.MutedOrIgnored(player),
-            };
-            _net.Broadcasted += _book.Broadcasted;
-            _net.Direct += _book.Packet;
-            _net.MemberLeft += _book.MemberLeft;
-            _net.Unreachable += _book.Unreachable;
-            _net.LobbyChanged += OnLobbyChanged;
-            _book.Arrived += OnArrived;
+        // The session's net and notebook, which NotesHost owns and keeps running.
+        internal void Init(NoteNet net, Notebook book)
+        {
+            _net = net;
+            _book = book;
         }
 
         private void OnDestroy()
@@ -169,16 +172,7 @@ namespace PassNotes
         {
             try
             {
-                _net.Update();
-                _book.Update(Time.unscaledTimeAsDouble);
-
-                bool clicked = _iconClicked;
-                _iconClicked = false;
-                if (clicked || (S.WindowKey.Value != KeyCode.None && Input.GetKeyDown(S.WindowKey.Value) && Game.InWorld && !_typing && !Game.IsTyping()))
-                {
-                    Toggle();
-                }
-                if (_open && !Game.InWorld)
+                if (_open && (!Game.InWorld || !Active))
                 {
                     Close();
                 }
@@ -221,9 +215,8 @@ namespace PassNotes
         }
 
         // You joined or left a session: its notes and names are forgotten.
-        private void OnLobbyChanged()
+        internal void Forget()
         {
-            _book.LobbyChanged();
             _picked = 0;
             _scrollUp = 0f;
             _listScroll = 0;
@@ -231,15 +224,18 @@ namespace PassNotes
             _status = null;
             _names.Clear();
             _nameTimes.Clear();
-            Game.ForgetNames();
             if (_typing)
             {
                 StopTyping();
             }
         }
 
-        private void OnArrived(Conversation c, Note note)
+        internal void OnArrived(Conversation c, Note note)
         {
+            if (!Active)
+            {
+                return;
+            }
             if (Showing() == c)
             {
                 // Reading older notes: stay where you are instead of jumping to the new one.
@@ -258,13 +254,13 @@ namespace PassNotes
             }
         }
 
-        private void Toggle()
+        internal void Toggle()
         {
             if (_open)
             {
                 Close();
             }
-            else if (Game.InWorld)
+            else if (Game.InWorld && Active)
             {
                 Open();
             }
@@ -368,34 +364,18 @@ namespace PassNotes
 
         private void OnGUI()
         {
-            // First, so it lines up with the other mods' icons. Only shows in a world.
-            if (S.ShowIcon.Value)
-            {
-                int unread = _book.Unread;
-                // A dot while a note is unread with the window closed.
-                IconBar.State state = _open ? IconBar.State.Open : unread > 0 ? IconBar.State.On : IconBar.State.Plain;
-                string hint = unread == 1 ? "1 unread note"
-                    : unread > 1 ? $"{unread} unread notes"
-                    : "Private notes with players who have this mod";
-                // Clicks are acted on in Update.
-                if (IconBar.Draw("PassNotes", IconBar.PassNotesOrder, Icon.Pixels, state, "Pass Notes", S.WindowKey.Value, hint) == IconBar.Click.Left)
-                {
-                    _iconClicked = true;
-                }
-            }
-
             if (_clearFocus)
             {
                 GUIUtility.keyboardControl = 0;
                 _clearFocus = false;
             }
             // Leaving the world mid-typing mustn't keep the keys from the game.
-            if (!_open || !Game.InWorld)
+            if (!_open || !Game.InWorld || !Active)
             {
                 _typing = false;
             }
             // Hidden while Photo Mode takes a photo, and while the game's eye button hides the UI.
-            if (PanelStack.Hidden)
+            if (PanelStack.Hidden || !Active || _book == null)
             {
                 return;
             }
