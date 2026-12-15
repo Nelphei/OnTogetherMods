@@ -11,7 +11,7 @@ namespace TeleportSpots
     {
         public const string PluginGuid = "nelphei.ontogether.teleportspots";
         public const string PluginName = "Teleport Spots";
-        public const string PluginVersion = "0.2.5";
+        public const string PluginVersion = "0.2.6";
 
         internal static ManualLogSource Log;
         internal static Settings Settings;
