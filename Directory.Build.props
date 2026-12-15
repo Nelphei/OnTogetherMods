@@ -9,7 +9,9 @@
 
     <!-- The game's code is built against .NET Standard 2.1 (Unity 6, Mono). -->
     <TargetFramework>netstandard2.1</TargetFramework>
-    <LangVersion>latest</LangVersion>
+    <!-- The .NET 8 SDK's C#. Not "latest": a newer SDK would switch the mods to a newer C#, and some
+         of the code (Doom Together, Name Designer) doesn't compile with C# 14. -->
+    <LangVersion>12.0</LangVersion>
     <AppendTargetFrameworkToOutputPath>false</AppendTargetFrameworkToOutputPath>
 
     <!-- Builds stay in each project's bin\ folder. To also copy into the game's plugins folder,
