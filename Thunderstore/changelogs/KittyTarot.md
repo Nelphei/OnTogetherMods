@@ -1,3 +1,7 @@
+## 0.3.1
+
+- The gear button at the end of the icon row can hide until you need it. Right-click the gear to arrange the icons and tick **Hide the gear until the mouse is near**: the gear fades out, and comes back when the mouse is near the icon row or the corner of the screen. Its place stays empty, so the icons never move. Tried in the game and works.
+
 ## 0.3.0
 
 - The number cards (two to ten of every suit) are little cat scenes now too, close to the classic Rider-Waite pictures, each with the right number of the suit's things in it: two cats sharing teacups under a winged heart, a kitten in a pink blanket ferried across with six swords, a gardener cat leaning on its hoe by a bush of star coins, and so on. The sad cards stay gentle: their cats are mopey, sleepy or flopped out, never hurt.
