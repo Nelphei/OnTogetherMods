@@ -1,3 +1,7 @@
+## 0.1.4
+
+- The gear button at the end of the icon row can hide until you need it. Right-click the gear to arrange the icons and tick **Hide the gear until the mouse is near**: the gear fades out, and comes back when the mouse is near the icon row or the corner of the screen. Its place stays empty, so the icons never move. Tried in the game and works.
+
 ## 0.1.3
 
 - With Bubble Shell (the new dev console mod), while you host: `kick <name>`, `ban <name> 1h` (or 1d, 1w, forever), `unban <name>`, `bans`, `lock`, `unlock`, `rename <name>` and `cap <players>`. Not tried in the game yet.
