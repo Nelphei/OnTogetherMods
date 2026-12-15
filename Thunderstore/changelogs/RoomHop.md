@@ -1,3 +1,7 @@
+## 0.1.2
+
+- The gear button at the end of the icon row can hide until you need it. Right-click the gear to arrange the icons and tick **Hide the gear until the mouse is near**: the gear fades out, and comes back when the mouse is near the icon row or the corner of the screen. Its place stays empty, so the icons never move. Tried in the game and works.
+
 ## 0.1.1
 
 - Friends tab: a session's name could be missing (or cut short) when it had symbols, letters from other alphabets, emoji or bigger text in it. The row is lower there than on the other tabs, and the name was hidden for being too tall for it.
