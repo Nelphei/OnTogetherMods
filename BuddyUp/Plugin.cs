@@ -11,7 +11,7 @@ namespace BuddyUp
     {
         public const string PluginGuid = "nelphei.ontogether.buddyup";
         public const string PluginName = "Buddy Up";
-        public const string PluginVersion = "0.2.1";
+        public const string PluginVersion = "0.2.2";
 
         internal static ManualLogSource Log;
         internal static Settings Settings;
