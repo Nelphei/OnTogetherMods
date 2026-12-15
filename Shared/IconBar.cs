@@ -17,7 +17,8 @@ namespace OnTogetherMods.Shared
     // the mod's name and key. Icons the player tucks away go in the tray, which pops up above the tray
     // button. Right-clicking the tray button (or Arrange icons in the tray) starts arranging: drag icons
     // to reorder them or move them between the row and the tray, or click one to tuck it away or put it
-    // back. The arrangement is saved in BepInEx\config\IconRow.json.
+    // back. The arrangement is saved in BepInEx\config\IconRow.json. A tick box there hides the tray
+    // button until the mouse is near the row (it keeps its place, so the icons never move).
     //
     // Like PanelStack, every mod compiles its own copy of this file, so whatever the copies share is
     // kept in AppDomain data, using built-in types only. Each mod calls Draw() first thing in OnGUI,
@@ -71,7 +72,7 @@ namespace OnTogetherMods.Shared
 
         // The newest copy's host draws the row for every mod, so bump this whenever this file changes how
         // the row looks or behaves: the change then reaches players as soon as any one mod is updated.
-        private const int HostVersion = 2;
+        private const int HostVersion = 3;
 
         // ---- Shared data ----
 
@@ -149,6 +150,13 @@ namespace OnTogetherMods.Shared
         private static readonly GUIContent EmptyText = new GUIContent("Nothing tucked away yet");
         private static readonly GUIContent DropText = new GUIContent("Drop icons here to tuck them away");
         private static readonly GUIContent HintText = new GUIContent("Drag icons to move them.\nClick one to tuck it away or put it back.");
+        private static readonly GUIContent GearText = new GUIContent("Hide the gear until the mouse is near");
+
+        // The tray button when it's set to show only while the mouse is near: how long it stays after
+        // the mouse has left, and how long it takes to fade in and out (seconds).
+        private const float GearLinger = 0.6f;
+        private const float GearFadeIn = 0.1f;
+        private const float GearFadeOut = 0.25f;
 
         // ---- For the mods ----
 
@@ -362,7 +370,7 @@ namespace OnTogetherMods.Shared
             public float GridHeight;
         }
 
-        private enum Target { None, Icon, TrayButton, Arrange, Reset, Done, Background }
+        private enum Target { None, Icon, TrayButton, Arrange, Reset, Done, GearToggle, Background }
 
         private static readonly Dictionary<string, Item> Items = new Dictionary<string, Item>();
         private static readonly List<Item> Live = new List<Item>();      // icons drawn by mods with this kind of copy
@@ -388,6 +396,12 @@ namespace OnTogetherMods.Shared
         private static List<string> _savedTray = new List<string>();
         private static bool _loaded;
 
+        // Saved with the arrangement: the tray button shows only while the mouse is near the row.
+        private static bool _gearOnHover;
+        private static float _gearAlpha = 1f;   // how much of it shows right now
+        private static float _gearUntil;        // it stays until then (unscaled time)
+        private static int _gearFrame = -1;     // the frame _gearAlpha was last worked out
+
         private static int _frame = -1;
         private static bool _dirty;
         private static bool _inWorld;
@@ -403,6 +417,8 @@ namespace OnTogetherMods.Shared
         private static Rect _arrangeButton;
         private static Rect _resetButton;
         private static Rect _doneButton;
+        private static Rect _gearToggle;    // the tick box and its words
+        private static Rect _gearTick;
 
         private static bool _trayOpen;
         private static bool _arranging;
@@ -750,7 +766,7 @@ namespace OnTogetherMods.Shared
         }
 
         // The tray box for this many icons, right above the tray button: the icons, then Arrange icons
-        // (or, while arranging, how to and Reset / Done).
+        // (or, while arranging, how to, the gear's tick box and Reset / Done).
         private static TrayLayout LayoutTray(int icons)
         {
             Metrics m = _m;
@@ -784,11 +800,13 @@ namespace OnTogetherMods.Shared
             if (_arranging)
             {
                 Vector2 hint = _labelStyle.CalcSize(HintText);
+                Vector2 gear = GearLineSize();
                 Vector2 reset = _textButtonStyle.CalcSize(ResetText);
                 Vector2 done = _textButtonStyle.CalcSize(DoneText);
                 float buttons = Mathf.Max(reset.y, done.y);
                 float drop = icons == 0 ? _labelStyle.CalcSize(DropText).x : 0;
-                return new Vector2(Mathf.Max(hint.x, reset.x + 3 * m.Gap + done.x, drop), hint.y + m.Gap + buttons);
+                return new Vector2(Mathf.Max(Mathf.Max(hint.x, gear.x), reset.x + 3 * m.Gap + done.x, drop),
+                    hint.y + m.Gap + gear.y + m.Gap + buttons);
             }
             Vector2 arrange = _textButtonStyle.CalcSize(ArrangeText);
             if (icons == 0)
@@ -797,6 +815,21 @@ namespace OnTogetherMods.Shared
                 return new Vector2(Mathf.Max(arrange.x, empty.x), empty.y + m.Gap + arrange.y);
             }
             return arrange;
+        }
+
+        // The gear's tick box with its words beside it.
+        private static Vector2 GearLineSize()
+        {
+            Vector2 words = _labelStyle.CalcSize(GearText);
+            float tick = TickSize();
+            return new Vector2(tick + _m.Gap + words.x, Mathf.Max(tick, words.y));
+        }
+
+        // No smaller than the corners of the box textures (see BuildStyles).
+        private static float TickSize()
+        {
+            int radius = Mathf.Max(2, Mathf.RoundToInt(6f * _m.Unit));
+            return Mathf.Max(2 * (radius + 1), Mathf.RoundToInt(18f * _m.Unit));
         }
 
         private static void LayoutTrayText()
@@ -811,6 +844,8 @@ namespace OnTogetherMods.Shared
             _arrangeButton = default;
             _resetButton = default;
             _doneButton = default;
+            _gearToggle = default;
+            _gearTick = default;
             if (_arranging)
             {
                 if (Tray.Count == 0)
@@ -820,6 +855,13 @@ namespace OnTogetherMods.Shared
                 Vector2 hint = _labelStyle.CalcSize(HintText);
                 _hintRect = new Rect(left, y, inner, hint.y);
                 y += hint.y + m.Gap;
+                // In the middle, like the lines above it.
+                Vector2 gear = GearLineSize();
+                float tick = TickSize();
+                float gearLeft = left + Mathf.Floor((inner - gear.x) / 2f);
+                _gearToggle = new Rect(gearLeft, y, gear.x, gear.y);
+                _gearTick = new Rect(gearLeft, y + Mathf.Floor((gear.y - tick) / 2f), tick, tick);
+                y += gear.y + m.Gap;
                 Vector2 reset = _textButtonStyle.CalcSize(ResetText);
                 Vector2 done = _textButtonStyle.CalcSize(DoneText);
                 // Apart, so Reset isn't hit by mistake.
@@ -1088,6 +1130,10 @@ namespace OnTogetherMods.Shared
                 case Target.Reset:
                     Reset();
                     break;
+                case Target.GearToggle:
+                    _gearOnHover = !_gearOnHover;
+                    Save();
+                    break;
             }
             _dirty = true;
         }
@@ -1106,6 +1152,10 @@ namespace OnTogetherMods.Shared
                     if (_doneButton.Contains(mouse))
                     {
                         return Target.Done;
+                    }
+                    if (_gearToggle.Contains(mouse))
+                    {
+                        return Target.GearToggle;
                     }
                 }
                 else if (_arrangeButton.Contains(mouse))
@@ -1212,11 +1262,17 @@ namespace OnTogetherMods.Shared
             return result;
         }
 
-        // Every icon back in the row, in the usual order.
+        // Every icon back in the row, in the usual order. The gear's tick box stays as it is.
         private static void Reset()
         {
             _savedRow = new List<string>();
             _savedTray = new List<string>();
+            _dirty = true;
+            if (_gearOnHover)
+            {
+                Save();   // the file still has that to keep
+                return;
+            }
             string path = SavePath;
             try
             {
@@ -1229,7 +1285,6 @@ namespace OnTogetherMods.Shared
             {
                 Debug.LogWarning($"[OnTogetherMods] Couldn't delete {path}: {e.Message}");
             }
-            _dirty = true;
         }
 
         // ---- Saving ----
@@ -1241,6 +1296,7 @@ namespace OnTogetherMods.Shared
             _loaded = true;
             _savedRow = new List<string>();
             _savedTray = new List<string>();
+            _gearOnHover = false;
             string path = SavePath;
             try
             {
@@ -1251,6 +1307,8 @@ namespace OnTogetherMods.Shared
                 JObject file = JObject.Parse(File.ReadAllText(path));
                 ReadIds(file["Row"], _savedRow);
                 ReadIds(file["Tray"], _savedTray);
+                JToken gear = file["GearOnHover"];
+                _gearOnHover = gear != null && gear.Type == JTokenType.Boolean && (bool)gear;
             }
             catch (Exception e)
             {
@@ -1283,6 +1341,7 @@ namespace OnTogetherMods.Shared
                     ["Version"] = 1,
                     ["Row"] = new JArray(_savedRow.ToArray()),
                     ["Tray"] = new JArray(_savedTray.ToArray()),
+                    ["GearOnHover"] = _gearOnHover,
                 };
                 // Written beside the old file and swapped in, so quitting halfway can't leave half a file.
                 string temp = path + ".tmp";
@@ -1320,7 +1379,14 @@ namespace OnTogetherMods.Shared
                 }
                 PaintItem(item, mouse, idle, mine, m);
             }
-            PaintTrayButton(mouse, idle, mine, m);
+            float gear = GearAlpha(mouse);
+            if (gear > 0f)
+            {
+                Color colour = GUI.color;
+                GUI.color = new Color(colour.r, colour.g, colour.b, colour.a * gear);
+                PaintTrayButton(mouse, idle, mine, m);
+                GUI.color = colour;
+            }
 
             if (_trayShown)
             {
@@ -1336,6 +1402,7 @@ namespace OnTogetherMods.Shared
                 if (_arranging)
                 {
                     _labelStyle.Draw(_hintRect, HintText, false, false, false, false);
+                    PaintGearToggle(mouse, idle, mine);
                     PaintTextButton(_resetButton, ResetText, Target.Reset, mouse, idle, mine);
                     PaintTextButton(_doneButton, DoneText, Target.Done, mouse, idle, mine);
                 }
@@ -1392,6 +1459,69 @@ namespace OnTogetherMods.Shared
                 }
             }
             PaintIcon(_trayButton, TrayPixels, state, back, m);
+        }
+
+        // How much of the tray button shows: all of it, unless the tick box is on. Then it fades in
+        // while the mouse is near the row (or the tray is open) and fades out a moment after.
+        private static float GearAlpha(Vector2 mouse)
+        {
+            int frame = Time.frameCount;
+            if (_gearFrame == frame)
+            {
+                return _gearAlpha;
+            }
+            // After the row was away (a menu, Photo Mode) it starts as it should be, with no fading.
+            bool fresh = frame - _gearFrame > 1;
+            _gearFrame = frame;
+            if (!_gearOnHover)
+            {
+                _gearAlpha = 1f;
+                return _gearAlpha;
+            }
+            float now = Time.unscaledTime;
+            bool near = _trayShown || _pressed == Target.TrayButton || NearRow(mouse);
+            if (near)
+            {
+                _gearUntil = now + GearLinger;
+            }
+            else if (fresh)
+            {
+                _gearUntil = 0f;
+            }
+            float target = near || now < _gearUntil ? 1f : 0f;
+            float step = fresh ? 1f : Time.unscaledDeltaTime / (target > _gearAlpha ? GearFadeIn : GearFadeOut);
+            _gearAlpha = Mathf.MoveTowards(_gearAlpha, target, step);
+            return _gearAlpha;
+        }
+
+        // On the row or within half an icon of it, or between it and the corner of the screen.
+        private static bool NearRow(Vector2 mouse)
+        {
+            float reach = _m.Button / 2f;
+            return mouse.x >= _rowRect.x - reach && mouse.x <= Screen.width &&
+                mouse.y >= _rowRect.y - reach && mouse.y <= Screen.height;
+        }
+
+        // The tick box: a green dot in it when the tray button hides.
+        private static void PaintGearToggle(Vector2 mouse, bool idle, bool mine)
+        {
+            bool pressed = mine && _pressed == Target.GearToggle;
+            bool hover = _gearToggle.Contains(mouse) && (idle || pressed);
+            PaintBox(_gearTick, hover ? _openTexture : _slotTexture);
+            if (_gearOnHover)
+            {
+                float size = Mathf.Round(_gearTick.width / 2f);
+                float inset = Mathf.Floor((_gearTick.width - size) / 2f);
+                GUI.DrawTexture(new Rect(_gearTick.x + inset, _gearTick.y + inset, size, size), _dotTexture);
+            }
+            float left = _gearTick.xMax + _m.Gap;
+            Color colour = _labelStyle.normal.textColor;
+            if (hover)
+            {
+                _labelStyle.normal.textColor = Color.white;
+            }
+            _labelStyle.Draw(new Rect(left, _gearToggle.y, _gearToggle.xMax - left, _gearToggle.height), GearText, false, false, false, false);
+            _labelStyle.normal.textColor = colour;
         }
 
         // A rounded box: every box texture has the same corners, so they share one 9-slice style.

@@ -122,7 +122,7 @@ Song Player, Trace Overlay, Chat Range and Focus Anywhere have no key, so their 
 
 **The tray.** The gear button at the right end of the row opens the tray, where the icons you've tucked away wait. They work there just like in the row, and clicking one closes the tray again. A green dot on the tray button means a tucked-away mod is switched on.
 
-**Arranging the row.** Right-click the tray button, or click **Arrange icons** in the tray. Then drag icons left or right to reorder them, drag them up into the tray to tuck them away or back down into the row, or click one to send it to the other place. **Done** finishes, and **Reset** puts every icon back in the row in its usual place. The arrangement is saved in `BepInEx\config\IconRow.json`, and it's the same for every mod. A mod you install later starts in the row, about where it would usually be. An icon from a mod version older than the tray stays in its usual place in the row until that mod is updated.
+**Arranging the row.** Right-click the tray button, or click **Arrange icons** in the tray. Then drag icons left or right to reorder them, drag them up into the tray to tuck them away or back down into the row, or click one to send it to the other place. **Done** finishes, and **Reset** puts every icon back in the row in its usual place. Tick **Hide the gear until the mouse is near** to keep the gear button out of sight: it fades in when the mouse comes near the row or the screen's corner, and its place stays empty so the icons never move. The arrangement is saved in `BepInEx\config\IconRow.json`, and it's the same for every mod. A mod you install later starts in the row, about where it would usually be. An icon from a mod version older than the tray stays in its usual place in the row until that mod is updated.
 
 The row only shows in a world, and hides while a game menu or panel is open (pause menu, inventory, shop, player list, focus menu, emote wheel) and while Photo Mode is on. When it reaches under the mods' windows, they sit just above it. `ShowIcon` in each mod's settings file hides that mod's icon completely (it isn't in the tray either).
 
@@ -156,7 +156,7 @@ The game has an eye button that hides its UI (top-right in the Normal window mod
 | Room Hop 0.1.1 | **Pre-release.** The window, the session list and the Friends tab's list work. Hopping, the notes, the Saved tab and the `rooms`, `hop`, `back` and `follow` commands for Bubble Shell aren't confirmed yet |
 | Pass Notes 0.1.0 | **Pre-release.** Tried in the game and working well so far; its parts haven't been checked one by one yet. Outside the game, the note format and the rules were checked with pretend players in a pretend session: finding who has the mod, notes arriving once and in order, "Not delivered", muted players, people leaving and coming back, floods and junk packets |
 
-The icon row's tray and arranging the row work, in every mod's newest version.
+The icon row's tray and arranging the row work, in every mod's newest version, and so does hiding the gear until the mouse is near (one mod that has it is enough for the whole row).
 
 None of the mods have been tried on a Mac yet.
 
