@@ -44,7 +44,7 @@ namespace BubbleShell
         private static readonly Color PanelColor = new Color(0.035f, 0.075f, 0.085f);
         private static readonly Color EdgeColor = new Color(0.56f, 0.89f, 0.85f, 0.8f);
         private static readonly Color CaretColor = new Color(0.56f, 0.89f, 0.85f, 0.9f);
-        private static readonly Color FpsBack = new Color(0.035f, 0.075f, 0.085f, 0.7f);
+        internal static readonly Color BoxBack = new Color(0.035f, 0.075f, 0.085f, 0.7f);
 
         // Each bubble gets one of these, like the shimmer on the icon's bubble.
         private static readonly Color[] BubbleColors =
@@ -65,6 +65,8 @@ namespace BubbleShell
         private readonly TextMeshProUGUI _title;
         private readonly RectTransform _fpsBox;
         private readonly TextMeshProUGUI _fps;
+        private readonly NetGraph _graph;
+        private readonly XrayLabels _labels;
         private readonly RectTransform _caret;
         private readonly Image _caretImage;
         private readonly List<Bubble> _bubbles = new List<Bubble>();
@@ -160,18 +162,22 @@ namespace BubbleShell
             _fpsBox = NewRect("FpsBox", _root.transform);
             _fpsBox.anchorMin = _fpsBox.anchorMax = _fpsBox.pivot = new Vector2(0f, 1f);
             var fpsBack = _fpsBox.gameObject.AddComponent<Image>();
-            fpsBack.color = FpsBack;
+            fpsBack.color = BoxBack;
             fpsBack.raycastTarget = false;
             _fps = NewText("Fps", _fpsBox);
             _fps.alignment = TextAlignmentOptions.Center;
             _fps.textWrappingMode = TextWrappingModes.NoWrap;
             Stretch(_fps.rectTransform);
 
+            _graph = new NetGraph(_root.transform);
+            _labels = new XrayLabels(_root.transform);
+
             _root.SetActive(false);
         }
 
         // Screen pixels per font pixel.
         public int Scale => Mathf.Max(1, _scale);
+        public TMP_FontAsset Font => _font;
         public float CharWidth => ShellFont.IsPixelFont ? ShellFont.Advance * Scale : FontSize * 0.55f;
         public float LineHeight => ShellFont.IsPixelFont ? 14f * Scale : FontSize * 1.25f;
         private float FontSize => ShellFont.IsPixelFont ? ShellFont.PixelsPerEm * Scale : 9f * Scale;
@@ -237,12 +243,15 @@ namespace BubbleShell
                     _fps.text = fpsText;
                 }
             }
-        }
 
-        // Only the fps counter (console closed).
-        public void ShowFpsOnly(int scale, float fps)
-        {
-            Show(0f, Plugin.Settings.Height.Value, 0f, scale, false, fps);
+            // The network graph goes under the fps counter, and under the console while that's down.
+            float top = Margin * 0.5f + (fpsText != null ? LineHeight + 4f * Scale : 0f);
+            if (shown)
+            {
+                top = Mathf.Max(top, height - offset + Margin * 0.5f);
+            }
+            _graph.Show(NetGraph.On, Margin, top, this);
+            _labels.Show(this);
         }
 
         public void SetOutput(string text)
@@ -289,6 +298,7 @@ namespace BubbleShell
             {
                 Object.Destroy(_root);
             }
+            _graph.Destroy();
             if (_bubbleSprite != null)
             {
                 Object.Destroy(_bubbleSprite);
@@ -305,17 +315,9 @@ namespace BubbleShell
         {
             float u = Scale;
             float line = LineHeight;
-            foreach (TextMeshProUGUI text in new[] { _output, _input, _title, _fps })
+            foreach (TextMeshProUGUI text in new[] { _output, _input, _title, _fps, _graph.TextPart })
             {
-                if (_font != null)
-                {
-                    text.font = _font;
-                }
-                text.fontSize = FontSize;
-                // Monogram's lines are 12.66 font pixels; make them 14 so rows land on whole pixels.
-                text.lineSpacing = ShellFont.IsPixelFont && _font != null
-                    ? (14f - _font.faceInfo.lineHeight * ShellFont.PixelsPerEm / Mathf.Max(1f, _font.faceInfo.pointSize)) * 100f / ShellFont.PixelsPerEm
-                    : 0f;
+                StyleText(text);
             }
 
             Stretch(_outputArea);
@@ -341,6 +343,20 @@ namespace BubbleShell
 
             // Text changed size: measure the input again.
             _inputText = null;
+        }
+
+        // The console's font at its size now.
+        public void StyleText(TextMeshProUGUI text)
+        {
+            if (_font != null)
+            {
+                text.font = _font;
+            }
+            text.fontSize = FontSize;
+            // Monogram's lines are 12.66 font pixels; make them 14 so rows land on whole pixels.
+            text.lineSpacing = ShellFont.IsPixelFont && _font != null
+                ? (14f - _font.faceInfo.lineHeight * ShellFont.PixelsPerEm / Mathf.Max(1f, _font.faceInfo.pointSize)) * 100f / ShellFont.PixelsPerEm
+                : 0f;
         }
 
         private void MoveBubbles(float height)
@@ -373,14 +389,14 @@ namespace BubbleShell
 
         // ---- Building ----
 
-        private static RectTransform NewRect(string name, Transform parent)
+        internal static RectTransform NewRect(string name, Transform parent)
         {
             var go = new GameObject(name, typeof(RectTransform));
             go.transform.SetParent(parent, false);
             return (RectTransform)go.transform;
         }
 
-        private static void Stretch(RectTransform rect)
+        internal static void Stretch(RectTransform rect)
         {
             rect.anchorMin = Vector2.zero;
             rect.anchorMax = Vector2.one;
@@ -430,7 +446,7 @@ namespace BubbleShell
             }
         }
 
-        private static TextMeshProUGUI NewText(string name, Transform parent)
+        internal static TextMeshProUGUI NewText(string name, Transform parent)
         {
             RectTransform rect = NewRect(name, parent);
             rect.gameObject.AddComponent<CanvasRenderer>();

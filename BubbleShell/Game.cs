@@ -533,6 +533,32 @@ namespace BubbleShell
 
         public static bool IsHost => Channel != null && Channel.isHost;
 
+        // Everyone's name by their number in PurrNet (netlog says who sent what with it).
+        public static Dictionary<ulong, string> NamesByNetId()
+        {
+            var names = new Dictionary<ulong, string>();
+            foreach (PlayerEntry player in Players())
+            {
+                PlayerID? owner = player.Player.owner;
+                if (owner != null)
+                {
+                    names[owner.Value.id] = player.Name;
+                }
+            }
+            return names;
+        }
+
+        // True in the Normal window mode. In the others (split screen, mini mode) the world is drawn into
+        // a picture instead of straight onto the screen.
+        public static bool NormalWindow
+        {
+            get
+            {
+                OverlayManager overlay = InWorld ? MonoSingleton<OverlayManager>.I : null;
+                return overlay != null && overlay.ResolutionMode == ResolutionMode.Normal;
+            }
+        }
+
         // PurrNet's tick counter (shared by everyone in the session), or null when not connected.
         public static TickManager Ticks
         {

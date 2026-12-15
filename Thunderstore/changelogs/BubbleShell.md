@@ -1,3 +1,13 @@
+## 0.2.0
+
+- Debug tools. They only look: nothing is sent or changed, and only you see them.
+- `errors` lists what went wrong since the game started, with a guess at which mod it came from. `errors copy` puts them on the clipboard for a bug report.
+- `netgraph` shows ping, connection quality and traffic in a small graph. `netlog` lists the game's network calls as they happen (names and sizes, never what's in them), and `netlog top` shows the biggest.
+- `xray areas`, `range`, `water`, `colliders` and `ghosts` draw what the game hides: trigger areas, how far local chat reaches, where swimming starts, solid shapes, and where the network last put each player.
+- `wireframe` draws the world as wires.
+- `test` goes through a checklist from `tests.txt` and notes what passed and what didn't.
+- Tried in the game and works, apart from `xray areas`, `xray range`, `errors copy` and `netlog`'s word filters (`only` and `hide`), which haven't been tried yet.
+
 ## 0.1.1
 
 - The gear button at the end of the icon row can hide until you need it. Right-click the gear to arrange the icons and tick **Hide the gear until the mouse is near**: the gear fades out, and comes back when the mouse is near the icon row or the corner of the screen. Its place stays empty, so the icons never move. Tried in the game and works.

@@ -110,6 +110,15 @@ namespace BubbleShell
             MeCommands.Register(_shell);
             ModCommands.Register(_shell);
             InfoCommands.Register(_shell);
+            ErrorCommands.Copy = text => GUIUtility.systemCopyBuffer = text;
+            ErrorCommands.Register(_shell, ErrorLog.Book);
+            TestCommands.Register(_shell, new TestBench(_shell.Folder)
+            {
+                ErrorMark = () => ErrorLog.Book.Total,
+                ErrorsSince = since => ErrorCommands.Since(ErrorLog.Book, since),
+            });
+            NetCommands.Register(_shell);
+            ViewCommands.Register(_shell);
             FunCommands.Register(_shell);
             LookCommands.Register(_shell);
 
@@ -146,6 +155,9 @@ namespace BubbleShell
             "Your own message goes in motd.txt, beside autoexec.cfg.",
             "where tells you where you are, and how to come back.",
             "Several commands on one line: emote 1; say hi",
+            "xray areas shows where the seat spots are.",
+            "netgraph shows how your connection is doing.",
+            "errors says which mod something went wrong in. Probably.",
         };
 
         // The welcome message: bubbles, the name, a tip, and the player's own motd.txt if there is one.
@@ -232,6 +244,10 @@ namespace BubbleShell
                 IsMouseOver = false;
             }
             SaveHistory();
+            _shell?.StopJobs();
+            NetGraph.Set(false);
+            Wireframe.Set(false);
+            Xray.Destroy();
             _view?.Destroy();
             _blocker?.Destroy();
             ShellFont.Destroy();
@@ -248,6 +264,7 @@ namespace BubbleShell
                 LinkedCommands.Sync(_shell);
                 // After tp moved you while sitting: the areas you sat down in, once you stand up.
                 SeatedMoves.Update();
+                Guard("netgraph", NetGraph.Update, () => NetGraph.Set(false));
                 // One of them started something steered with the keys (Desk Swarm flying...).
                 int handBacks = ShellLink.HandBackCount;
                 if (handBacks != _handBacks)
@@ -327,11 +344,28 @@ namespace BubbleShell
             CountFps();
         }
 
+        // Runs a debug tool's frame. If it breaks (a game update, say), it's switched off and says so,
+        // instead of failing again every frame and taking the console down with it.
+        private void Guard(string name, Action frame, Action switchOff)
+        {
+            try
+            {
+                frame();
+            }
+            catch (Exception e)
+            {
+                Plugin.Log.LogError(e);
+                _shell.Warn($"{name} ran into a problem and is off again (errors has the details).");
+                switchOff();
+            }
+        }
+
         private void LateUpdate()
         {
             try
             {
                 Looks.LateUpdate();
+                Guard("xray", Xray.LateUpdate, () => Xray.Views = XrayView.None);
                 Draw();
             }
             catch (Exception e)
@@ -868,7 +902,8 @@ namespace BubbleShell
             float fps = InfoCommands.ShowFps && inWorld ? Mathf.Max(_fps, 0.5f) : 0f;
             int scale = S.TextScale.Value > 0 ? S.TextScale.Value : Mathf.Max(1, Mathf.RoundToInt(2f * Screen.height / 1080f));
 
-            if (!inWorld || PanelStack.Hidden || (_slide <= 0f && fps <= 0f))
+            bool boxes = fps > 0f || NetGraph.On || Xray.Labels.Count > 0;
+            if (!inWorld || PanelStack.Hidden || (_slide <= 0f && !boxes))
             {
                 _view?.Hide();
                 IsMouseOver = false;

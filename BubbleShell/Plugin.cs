@@ -13,7 +13,7 @@ namespace BubbleShell
     {
         public const string PluginGuid = "nelphei.ontogether.bubbleshell";
         public const string PluginName = "Bubble Shell";
-        public const string PluginVersion = "0.1.1";
+        public const string PluginVersion = "0.2.0";
 
         internal static ManualLogSource Log;
         internal static Settings Settings;
@@ -27,6 +27,9 @@ namespace BubbleShell
             Log = Logger;
             Settings = new Settings(Config);
             ModFolder = System.IO.Path.GetDirectoryName(Info.Location);
+
+            // First of all, so errors while the rest starts are noted too.
+            ErrorLog.Start();
 
             new Harmony(PluginGuid).PatchAll();
             // Stops clicks on the row of mod icons reaching the game. Done once, by whichever mod loads first.
@@ -47,6 +50,7 @@ namespace BubbleShell
             {
                 Destroy(_host);
             }
+            ErrorLog.Stop();
         }
     }
 }

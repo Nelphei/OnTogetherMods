@@ -77,7 +77,7 @@
     },
     "BubbleShell": {
       "name": "Bubble_Shell",
-      "description": "A dev console that drops down from the top (the ` key): commands to teleport, sit, emote and look things up, aliases and key binds, toys, and silly looks only you see. Soft teal pixel text and bubbles. Only you need it."
+      "description": "A dev console that drops down from the top (the ` key): commands to teleport, sit, emote and look things up, aliases and key binds, toys, debug tools (errors, network graph, x-ray), and silly looks only you see. Only you need it."
     },
     "SoapBox": {
       "name": "Soap_Box",

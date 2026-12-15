@@ -12,7 +12,7 @@ namespace BubbleShell
         public const string Group = "Shell";
 
         // The order groups are listed in by help.
-        public static readonly string[] GroupOrder = { Group, "You", "Mods", "Info", "Laughs", "Looks" };
+        public static readonly string[] GroupOrder = { Group, "You", "Mods", "Info", "Debug", "Laughs", "Looks" };
 
         public static void Register(Shell shell)
         {

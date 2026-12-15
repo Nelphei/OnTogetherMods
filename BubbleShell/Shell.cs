@@ -336,9 +336,14 @@ namespace BubbleShell
         // Ctrl+C. Returns how many jobs were stopped.
         public int StopJobs()
         {
-            int stopped = _jobs.Count;
+            List<Job> stopped = _jobs.ToList();
             _jobs.Clear();
-            return stopped;
+            foreach (Job job in stopped)
+            {
+                // Runs the job's finally, if it has one, so it can clean up (netlog).
+                (job.Steps as IDisposable)?.Dispose();
+            }
+            return stopped.Count;
         }
 
         // Runs each line of a config file (// and # start comments). Quietly shows only warnings and
