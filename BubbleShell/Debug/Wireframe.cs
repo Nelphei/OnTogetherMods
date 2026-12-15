@@ -74,7 +74,9 @@ namespace BubbleShell
 
             public override void RecordRenderGraph(RenderGraph graph, ContextContainer frame)
             {
-                using (IUnsafeRenderGraphBuilder builder = graph.AddUnsafePass("Bubble Shell wireframe " + (_wires ? "on" : "off"), out Data data))
+                // The file name is given because the compiler would fill in this file's full path, user folder
+                // and all, and that would end up in the DLL. The game's build doesn't use it.
+                using (IUnsafeRenderGraphBuilder builder = graph.AddUnsafePass("Bubble Shell wireframe " + (_wires ? "on" : "off"), out Data data, "Wireframe.cs"))
                 {
                     data.Wires = _wires;
                     // It draws nothing itself, so without this it would be dropped as useless.
