@@ -28,6 +28,40 @@ namespace PassNotes
         public float BubbleHeight;
     }
 
+    // Why you can't pass someone a note right now.
+    internal enum CantSend
+    {
+        None,           // you can
+        Left,           // they've left the session
+        NoMod,          // they don't have Pass Notes (any more)
+        Blocked,        // you've blocked them
+        FriendsOnly,    // they only take notes from their Steam friends and buddies
+        Nobody,         // they aren't taking notes
+    }
+
+    internal static class CantSendText
+    {
+        // For an empty typing box.
+        public static string Hint(CantSend why)
+        {
+            switch (why)
+            {
+                case CantSend.Left:
+                    return "They've left the session";
+                case CantSend.NoMod:
+                    return "They don't have Pass Notes now";
+                case CantSend.Blocked:
+                    return "You've blocked them";
+                case CantSend.FriendsOnly:
+                    return "They only take notes from friends";
+                case CantSend.Nobody:
+                    return "They aren't taking notes";
+                default:
+                    return "They can't get notes now";
+            }
+        }
+    }
+
     // You and one other player.
     internal sealed class Conversation
     {
@@ -42,17 +76,56 @@ namespace PassNotes
         public string Draft = "";
         // First seen first, so the window's list doesn't jump about.
         public readonly int Order;
+        // Who they take notes from, as their last HELLO or HERE said (older versions don't say).
+        public NotesFrom TheirSetting = NotesFrom.Anyone;
+        // Since they last arrived: you've passed them a note, and they've passed you one. Whatever
+        // either of you picked as NotesFrom, someone you've written to can answer.
+        public bool WroteTo;
+        public bool WroteMe;
 
         internal int NextId = 1;
         internal readonly RateLimit Incoming = new RateLimit(Notebook.TakePerWindow, Notebook.WindowSeconds);
+        private readonly Notebook _book;
 
-        public Conversation(ulong with, int order)
+        public Conversation(ulong with, int order, Notebook book)
         {
             With = with;
             Order = order;
+            _book = book;
         }
 
-        public bool CanSend => Here && HasMod;
+        public bool Blocked => _book.Blocks.Has(With);
+
+        public CantSend Why
+        {
+            get
+            {
+                if (!Here)
+                {
+                    return CantSend.Left;
+                }
+                if (!HasMod)
+                {
+                    return CantSend.NoMod;
+                }
+                if (Blocked)
+                {
+                    return CantSend.Blocked;
+                }
+                if (WroteMe || TheirSetting == NotesFrom.Anyone)
+                {
+                    return CantSend.None;
+                }
+                if (TheirSetting == NotesFrom.FriendsAndBuddies)
+                {
+                    // Steam friends are friends both ways, and so are buddies.
+                    return _book.IsFriend(With) ? CantSend.None : CantSend.FriendsOnly;
+                }
+                return CantSend.Nobody;
+            }
+        }
+
+        public bool CanSend => Why == CantSend.None;
     }
 
     // How the notebook reaches the other players (NoteNet in the game, a stand-in when checked outside it).
@@ -73,12 +146,22 @@ namespace PassNotes
         Empty,
         TooFast,
         Gone,       // they've left the session, or never said they have the mod
+        Blocked,    // you've blocked them
+        Closed,     // they don't take notes from you (their NotesFrom setting)
         Failed,     // Steam wouldn't take it
     }
 
     // Everything Pass Notes knows in this session: who has the mod, and the notes passed with each
-    // of them. Nothing here is ever written to disk, and all of it is forgotten when you leave the
-    // session. No Unity or Steam in here, so it can be checked outside the game.
+    // of them. None of that is ever written to disk, and all of it is forgotten when you leave the
+    // session. The block list (Blocks) is the one thing kept, and NotesHost saves it. No Unity or
+    // Steam in here, so it can be checked outside the game.
+    //
+    // Whose notes are taken: never a blocked player's, or one you've muted or ignored in the game's
+    // player list. Otherwise it goes by your NotesFrom setting (Setting): anyone; only Steam friends
+    // and buddies; or nobody. Either way someone you've passed a note to since they arrived can
+    // answer it. A note that isn't taken is dropped without an answer, so the sender's game shows
+    // "not delivered" and never learns why. Your setting goes out with HELLO and HERE, so the others'
+    // games can say "only takes notes from friends" before anyone writes.
     internal sealed class Notebook
     {
         // The oldest notes of a long conversation are dropped.
@@ -113,12 +196,25 @@ namespace PassNotes
             _random = seed == 0 ? new Random() : new Random(seed);
         }
 
-        // False for a player whose notes you don't want (muted or ignored in the game's player list).
-        // Their notes are dropped without an answer, so their game shows "not delivered".
-        public Func<ulong, bool> Accepts = _ => true;
+        // True for a player you've muted or ignored in the game's player list: their notes are
+        // dropped like a blocked player's.
+        public Func<ulong, bool> Muted = _ => false;
+
+        // True for your Steam friends and Buddy Up buddies (for the FriendsAndBuddies setting, yours
+        // and theirs).
+        public Func<ulong, bool> IsFriend = _ => false;
+
+        // Players whose notes you never take, and who can't be written to. Kept between sessions.
+        public readonly Blocks Blocks = new Blocks();
+
+        // Who you take notes from (the NotesFrom setting). Change it with SetSetting.
+        public NotesFrom Setting { get; private set; } = NotesFrom.Anyone;
 
         // A note arrived.
         public event Action<Conversation, Note> Arrived;
+
+        // A note wasn't taken: who from, and why (for the log; never the note).
+        public event Action<ulong, string> Dropped;
 
         // Everyone known this session, first seen first: players with the mod, and players you've
         // passed notes with who have left.
@@ -155,7 +251,7 @@ namespace PassNotes
                 if (_net.InLobby)
                 {
                     _lastHere = now;
-                    _net.Broadcast(Wire.HereLine());
+                    _net.Broadcast(Wire.HereLine(Setting));
                 }
             }
             if (now >= _nextSweep)
@@ -186,18 +282,34 @@ namespace PassNotes
             _hereAt = -1;
             if (_net.InLobby)
             {
-                _net.Broadcast(Wire.HelloLine());
+                _net.Broadcast(Wire.HelloLine(Setting));
             }
         }
 
-        // A HELLO or HERE from someone in the session.
-        public void Broadcasted(ulong sender, string kind)
+        // Who you take notes from. A change is told to the others with a HERE.
+        public void SetSetting(NotesFrom setting)
+        {
+            if (setting == Setting)
+            {
+                return;
+            }
+            Setting = setting;
+            if (_net.InLobby && _hereAt < 0)
+            {
+                // Soon, but never closer to the last HERE than the usual gap, so clicking through
+                // the choices sends one or two lines, not one per click.
+                _hereAt = Math.Max(_now + 0.5, _lastHere + HereGap);
+            }
+        }
+
+        // A HELLO or HERE from someone in the session, with who they take notes from.
+        public void Broadcasted(ulong sender, string kind, NotesFrom theirSetting)
         {
             if (!_net.InLobby || sender == _net.Me || !_net.IsMember(sender))
             {
                 return;
             }
-            Known(sender);
+            Known(sender).TheirSetting = theirSetting;
             if (kind == Wire.Hello && _hereAt < 0)
             {
                 // A moment later, so a room full of players doesn't answer in the same instant, and
@@ -205,6 +317,56 @@ namespace PassNotes
                 double at = _now + 0.3 + 0.9 * _random.NextDouble();
                 _hereAt = Math.Max(at, _lastHere + HereGap);
             }
+        }
+
+        // Would a note from this player be taken right now? (See the top of the class.)
+        public bool Takes(ulong sender)
+        {
+            return WhyNotTaken(sender) == null;
+        }
+
+        // Null if a note from this player would be taken, else why not (for the log).
+        private string WhyNotTaken(ulong sender)
+        {
+            if (Blocks.Has(sender))
+            {
+                return "blocked";
+            }
+            if (Muted(sender))
+            {
+                return "muted or ignored in the game's player list";
+            }
+            Conversation c = With(sender);
+            if (Setting == NotesFrom.Anyone || (c != null && c.WroteTo))
+            {
+                return null;
+            }
+            if (Setting == NotesFrom.FriendsAndBuddies)
+            {
+                return IsFriend(sender) ? null : "not a Steam friend or buddy";
+            }
+            return "taking notes from nobody";
+        }
+
+        // Their notes stop reaching you and you can't write to them, from now until you unblock them,
+        // in every session. They aren't told. Name is how to show them in the list of blocked players.
+        public void Block(ulong player, string name)
+        {
+            if (player == 0 || player == _net.Me)
+            {
+                return;
+            }
+            Blocks.Add(player, name);
+            Conversation c = With(player);
+            if (c != null)
+            {
+                c.Unread = 0;
+            }
+        }
+
+        public void Unblock(ulong player)
+        {
+            Blocks.Remove(player);
         }
 
         // A packet sent to you alone.
@@ -227,19 +389,23 @@ namespace PassNotes
                 return;
             }
 
-            if (!Accepts(sender))
+            string refused = WhyNotTaken(sender);
+            if (refused != null)
             {
+                Dropped?.Invoke(sender, refused);
                 return;
             }
             // Sending a note says "I have the mod" as well as any hello.
             Conversation c = Known(sender);
             if (!c.Incoming.Allow(_now))
             {
+                Dropped?.Invoke(sender, "too many notes at once");
                 return;
             }
             var note = new Note { Mine = false, Id = id, Text = text, State = NoteState.Delivered, At = _now };
             Add(c, note);
             c.Unread++;
+            c.WroteMe = true;
             _net.SendTo(sender, Wire.AckPacket(id));
             Arrived?.Invoke(c, note);
         }
@@ -253,6 +419,11 @@ namespace PassNotes
             }
             c.Here = false;
             c.HasMod = false;
+            // Their game forgets everything when they leave, so if they come back, neither of you
+            // has written to the other yet, and their setting comes with their hello.
+            c.WroteTo = false;
+            c.WroteMe = false;
+            c.TheirSetting = NotesFrom.Anyone;
             FailWaiting(c);
             if (c.Notes.Count == 0)
             {
@@ -280,9 +451,20 @@ namespace PassNotes
                 return SendResult.Empty;
             }
             Conversation c = With(to);
-            if (c == null || !c.CanSend || !_net.InLobby)
+            if (c == null || !_net.InLobby)
             {
                 return SendResult.Gone;
+            }
+            switch (c.Why)
+            {
+                case CantSend.Left:
+                case CantSend.NoMod:
+                    return SendResult.Gone;
+                case CantSend.Blocked:
+                    return SendResult.Blocked;
+                case CantSend.FriendsOnly:
+                case CantSend.Nobody:
+                    return SendResult.Closed;
             }
             if (!_outgoing.Allow(_now))
             {
@@ -295,6 +477,8 @@ namespace PassNotes
                 note.State = NoteState.Failed;
                 return SendResult.Failed;
             }
+            // They can answer now, whatever your setting says.
+            c.WroteTo = true;
             return SendResult.Sent;
         }
 
@@ -308,7 +492,7 @@ namespace PassNotes
         {
             if (!_byPlayer.TryGetValue(player, out Conversation c))
             {
-                c = new Conversation(player, _nextOrder++);
+                c = new Conversation(player, _nextOrder++, this);
                 _byPlayer[player] = c;
                 _all.Add(c);
             }

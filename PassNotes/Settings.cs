@@ -12,9 +12,10 @@ namespace PassNotes
     }
 
     // Everything here shows up in BepInEx\config\nelphei.ontogether.passnotes.cfg after the first launch.
-    // Notes themselves are never written anywhere.
+    // Notes themselves are never written anywhere. The block list is in PassNotes.json (BlockFile).
     internal sealed class Settings
     {
+        public readonly ConfigEntry<NotesFrom> From;
         public readonly ConfigEntry<KeyCode> WindowKey;
         public readonly ConfigEntry<NotesLayout> Layout;
         public readonly ConfigEntry<float> BoxX;
@@ -26,6 +27,12 @@ namespace PassNotes
 
         public Settings(ConfigFile config)
         {
+            From = config.Bind("Privacy", "NotesFrom", NotesFrom.Anyone,
+                "Who can pass you notes. Anyone: everyone in your session who has Pass Notes. FriendsAndBuddies: only " +
+                "your Steam friends and your Buddy Up buddies. Nobody: no one. Whichever you pick, someone you've passed " +
+                "a note to can answer it, and players you've blocked never get through (the block list is kept in " +
+                "BepInEx\\config\\PassNotes.json). Clicking \"Who can pass you notes\" in the list of people changes this too.");
+
             WindowKey = config.Bind("Keys", "WindowKey", KeyCode.None,
                 "Shows or hides your notes. None by default (every F key is taken by other mods): " +
                 "click the note button at the left edge of the screen, or the folded note icon.");
@@ -43,7 +50,9 @@ namespace PassNotes
                 "See BoxX.");
             AlertWhenHidden = config.Bind("Display", "AlertWhenHidden", true,
                 "In mini mode with the game's UI hidden completely, the chat's own button only shows while the mouse " +
-                "is on the mini picture. With this on, the note button stays in view while a note is unread.");
+                "is on the mini picture. With this on, the note button stays in view while a note is unread. Off is " +
+                "\"do not disturb\": the note button stays away like the chat's, and its count waits for you. The line " +
+                "\"In mini mode with the UI hidden completely\" in the notes box's list of people changes this too.");
             ShowNotice = config.Bind("Display", "ShowNotice", true,
                 "Only for the Window layout: show \"Note from ...\" at the top of the screen for a few seconds when " +
                 "a note arrives and you aren't looking at that conversation. It never shows what the note says.");

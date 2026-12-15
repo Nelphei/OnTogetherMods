@@ -42,8 +42,8 @@ namespace PassNotes
         private CSteamID _lobby = CSteamID.Nil;
         private ulong _me;
 
-        // Lobby chat from another player: who, and HELLO or HERE.
-        public event Action<ulong, string> Broadcasted;
+        // Lobby chat from another player: who, HELLO or HERE, and who they take notes from.
+        public event Action<ulong, string, NotesFrom> Broadcasted;
 
         // A packet another player sent to you alone: who, the bytes, how many.
         public event Action<ulong, byte[], int> Direct;
@@ -310,17 +310,17 @@ namespace PassNotes
             int length = SteamMatchmaking.GetLobbyChatEntry(_lobby, (int)msg.m_iChatID, out CSteamID sender,
                 _chatBuffer, _chatBuffer.Length, out EChatEntryType _);
             // Steam echoes our own messages back to us.
-            if (length <= 0 || sender.m_SteamID == Me || !Wire.TryReadBroadcast(_chatBuffer, length, out string kind))
+            if (length <= 0 || sender.m_SteamID == Me || !Wire.TryReadBroadcast(_chatBuffer, length, out string kind, out NotesFrom from))
             {
                 return;
             }
             if (DebugLog)
             {
-                Plugin.Log.LogInfo($"Got {kind} from {NameOf(sender.m_SteamID)}.");
+                Plugin.Log.LogInfo($"Got {kind} from {NameOf(sender.m_SteamID)} (takes notes from: {from}).");
             }
             try
             {
-                Broadcasted?.Invoke(sender.m_SteamID, kind);
+                Broadcasted?.Invoke(sender.m_SteamID, kind, from);
             }
             catch (Exception e)
             {

@@ -193,6 +193,8 @@ namespace PassNotes
         {
             _picked = 0;
             _showList = true;
+            _showBlocked = false;
+            _confirmBlock = 0;
             _status = null;
             _names.Clear();
             _linesDirty = true;
@@ -465,6 +467,7 @@ namespace PassNotes
         {
             _picked = player;
             _showList = false;
+            _showBlocked = false;
             _linesDirty = true;
             _snapBottom = true;
             ShowDraft();
@@ -483,6 +486,7 @@ namespace PassNotes
                 list = true;
             }
             _showList = list;
+            _showBlocked = false;
             _linesDirty = true;
             _snapBottom = true;
             ShowDraft();
@@ -770,6 +774,12 @@ namespace PassNotes
                 case SendResult.Gone:
                     Say(c.Here ? "They don't have Pass Notes any more." : "They've left the session.");
                     break;
+                case SendResult.Blocked:
+                    Say("You've blocked them. Unblock them to pass them a note.");
+                    break;
+                case SendResult.Closed:
+                    Say(c.Why == CantSend.FriendsOnly ? "They only take notes from their Steam friends and buddies." : "They aren't taking notes right now.");
+                    break;
             }
             _linesDirty = true;
             // The typing box lets go of the keyboard after Enter. Take it back, to carry on writing.
@@ -1040,7 +1050,7 @@ namespace PassNotes
             if (_placeholder != null)
             {
                 _placeholder.color = Color.Lerp(p.PlaceholderIdle, p.PlaceholderActive, frameAlpha);
-                string hint = c == null ? "Pick someone to write to" : canType ? "Write a note..." : "They can't get notes now";
+                string hint = c == null ? "Pick someone to write to" : canType ? "Write a note..." : CantSendText.Hint(c.Why);
                 if (_hint != hint)
                 {
                     _hint = hint;

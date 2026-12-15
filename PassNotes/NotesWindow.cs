@@ -117,6 +117,9 @@ namespace PassNotes
         private float _statusUntil;
         private string _notice;
         private float _noticeUntil;
+        // "Sure?" shows on the Block button for this player until this time.
+        private ulong _confirmBlock;
+        private float _confirmUntil;
 
         // Names as shown, looked up at most once a second each.
         private readonly Dictionary<ulong, string> _names = new Dictionary<ulong, string>();
@@ -222,6 +225,7 @@ namespace PassNotes
             _listScroll = 0;
             _notice = null;
             _status = null;
+            _confirmBlock = 0;
             _names.Clear();
             _nameTimes.Clear();
             if (_typing)
@@ -336,8 +340,56 @@ namespace PassNotes
                 case SendResult.Gone:
                     Say(c.Here ? "They don't have Pass Notes any more" : "They've left the session");
                     break;
+                case SendResult.Blocked:
+                    Say("You've blocked them. Unblock them to pass them a note");
+                    break;
+                case SendResult.Closed:
+                    Say(c.Why == CantSend.FriendsOnly ? "They only take notes from their Steam friends and buddies" : "They aren't taking notes right now");
+                    break;
             }
             _focusBox = c.CanSend;
+        }
+
+        // "Block": once to ask, again within a few seconds to block. "Unblock" at once.
+        private void BlockClicked(ulong player)
+        {
+            string name = NameOf(player);
+            if (_book.Blocks.Has(player))
+            {
+                _book.Unblock(player);
+                Say($"Unblocked {PlayerNames.WithoutTags(name)}");
+            }
+            else if (_confirmBlock == player && Time.unscaledTime < _confirmUntil)
+            {
+                _confirmBlock = 0;
+                _book.Block(player, name);
+                Say($"Blocked {PlayerNames.WithoutTags(name)}. Their notes won't reach you, and they aren't told");
+                StopTyping();
+            }
+            else
+            {
+                _confirmBlock = player;
+                _confirmUntil = Time.unscaledTime + 4f;
+            }
+        }
+
+        // Who can pass you notes: anyone here, then Steam friends and buddies, then nobody.
+        private void NextSetting()
+        {
+            NotesFrom next = S.From.Value == NotesFrom.Anyone ? NotesFrom.FriendsAndBuddies
+                : S.From.Value == NotesFrom.FriendsAndBuddies ? NotesFrom.Nobody
+                : NotesFrom.Anyone;
+            S.From.Value = next;
+            Say(next == NotesFrom.Anyone ? "Anyone here with Pass Notes can pass you notes"
+                : next == NotesFrom.FriendsAndBuddies ? "Only Steam friends and buddies can pass you notes. Anyone you write to can answer"
+                : "Nobody can pass you notes. Anyone you write to can still answer");
+        }
+
+        private static string SettingLabel(NotesFrom from)
+        {
+            return from == NotesFrom.FriendsAndBuddies ? "Notes from: friends and buddies"
+                : from == NotesFrom.Nobody ? "Notes from: nobody"
+                : "Notes from: anyone";
         }
 
         private void Say(string status)
@@ -440,7 +492,14 @@ namespace PassNotes
         private void DrawHeader(Rect r)
         {
             const float close = 26f;
+            const float title = 112f;
+            const float setting = 200f;
             GUI.Label(r, "<b>PASS NOTES</b>", _titleStyle);
+            // Who can pass you notes: a click picks the next choice.
+            if (GUI.Button(new Rect(r.x + title, r.y + 2f, setting, r.height - 4f), SettingLabel(S.From.Value), _smallButtonStyle))
+            {
+                _clicks.Add(NextSetting);
+            }
             if (S.WindowKey.Value != KeyCode.None)
             {
                 GUI.Label(new Rect(r.x, r.y, r.width - close - 8f, r.height), $"{S.WindowKey.Value} to close", _keyStyle);
@@ -493,10 +552,10 @@ namespace PassNotes
                     GUI.Label(spot, c.Unread > 99 ? "99" : c.Unread.ToString(), _badgeStyle);
                     nameWidth -= badge + 6f;
                 }
-                else if (!c.Here)
+                else if (!c.Here || c.Blocked)
                 {
-                    const float left = 30f;
-                    GUI.Label(new Rect(row.xMax - left - 6f, row.y, left, row.height), "left", _dimRightStyle);
+                    float left = c.Blocked ? 52f : 30f;
+                    GUI.Label(new Rect(row.xMax - left - 6f, row.y, left, row.height), c.Blocked ? "blocked" : "left", _dimRightStyle);
                     nameWidth -= left + 6f;
                 }
                 _canvas.Name(new Rect(row.x + 8f, row.y, nameWidth, row.height), NameOf(c.With),
@@ -527,13 +586,38 @@ namespace PassNotes
             }
 
             var nameRow = new Rect(r.x, r.y, r.width, NameHeight);
-            string state = !c.Here ? "left the session" : !c.HasMod ? "no Pass Notes" : null;
-            float stateWidth = state == null ? 0f : 120f;
-            _canvas.Name(new Rect(nameRow.x + 2f, nameRow.y, nameRow.width - stateWidth - 2f, nameRow.height), NameOf(c.With),
+            string state = null;
+            switch (c.Why)
+            {
+                case CantSend.Left:
+                    state = "left the session";
+                    break;
+                case CantSend.NoMod:
+                    state = "no Pass Notes";
+                    break;
+                case CantSend.FriendsOnly:
+                    state = "friends only";
+                    break;
+                case CantSend.Nobody:
+                    state = "not taking notes";
+                    break;
+            }
+            // Block / Unblock at the right end, "Sure?" after a first click on Block.
+            const float blockWidth = 64f;
+            bool confirming = _confirmBlock == c.With && Time.unscaledTime < _confirmUntil;
+            string blockLabel = c.Blocked ? "Unblock" : confirming ? "Sure?" : "Block";
+            ulong player = c.With;
+            if (GUI.Button(new Rect(nameRow.xMax - blockWidth, nameRow.y + 3f, blockWidth, nameRow.height - 6f), blockLabel, _smallButtonStyle))
+            {
+                _clicks.Add(() => BlockClicked(player));
+            }
+            float right = blockWidth + 6f;
+            float stateWidth = state == null ? 0f : 110f;
+            _canvas.Name(new Rect(nameRow.x + 2f, nameRow.y, nameRow.width - stateWidth - right - 2f, nameRow.height), NameOf(c.With),
                 White, NameSize + 1f, TextAlignmentOptions.MidlineLeft);
             if (state != null)
             {
-                GUI.Label(new Rect(nameRow.xMax - stateWidth, nameRow.y, stateWidth, nameRow.height), state, _dimRightStyle);
+                GUI.Label(new Rect(nameRow.xMax - right - stateWidth, nameRow.y, stateWidth, nameRow.height), state, _dimRightStyle);
             }
             _canvas.Fill(new Rect(r.x, nameRow.yMax + 1f, r.width, 1f), Faint, false);
 
@@ -758,7 +842,7 @@ namespace PassNotes
 
             if (string.IsNullOrEmpty(c.Draft) && !focused)
             {
-                GUI.Label(field, c.CanSend ? "Write a note" : "They can't get notes now", _hintStyle);
+                GUI.Label(field, c.CanSend ? "Write a note" : CantSendText.Hint(c.Why), _hintStyle);
             }
 
             GUI.enabled = enabled && c.CanSend && !string.IsNullOrWhiteSpace(c.Draft);

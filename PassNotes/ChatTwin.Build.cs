@@ -41,6 +41,9 @@ namespace PassNotes
         // A tab's height when it's the picked one, and when it isn't (UIManager.ButtonGlobal).
         private const float TabTall = 86.3f;
         private const float TabShort = 66.3f;
+        // The pink edge round the typing box, in canvas units: half the weight of the frame's own
+        // dark lines (8), about 2 pixels on a 1080p screen.
+        private const float InputEdge = 4f;
 
         // One tab: a copy of the chat box's Global or Local tab button.
         private sealed class Tab
@@ -349,6 +352,12 @@ namespace PassNotes
                 // The game fades this with the frame, so the copy may have been made see-through.
                 _inputBgColour = _inputBg.color;
                 _inputBgColour.a = 1f;
+                // A thin pink edge, so the notes' typing box is never taken for the chat's own. It
+                // fades with the background (useGraphicAlpha), and grows with it.
+                UnityEngine.UI.Outline edge = _inputBg.gameObject.AddComponent<UnityEngine.UI.Outline>();
+                edge.effectColor = Pink;
+                edge.effectDistance = new Vector2(InputEdge, -InputEdge);
+                edge.useGraphicAlpha = true;
             }
 
             _input = Object.Instantiate(p.Input, _body, false);

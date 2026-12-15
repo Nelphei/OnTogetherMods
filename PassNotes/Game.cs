@@ -1,5 +1,7 @@
 using System;
 using System.Collections.Generic;
+using System.Reflection;
+using HarmonyLib;
 using OnTogetherMods.Shared;
 using Steamworks;
 using UnityEngine.SceneManagement;
@@ -129,6 +131,61 @@ namespace PassNotes
         {
             TaskManager tasks = MonoSingleton<TaskManager>.I;
             return tasks != null && tasks.IsWriting;
+        }
+
+        // True for a Steam friend of yours, or a Buddy Up buddy (if that mod is installed). Both
+        // go both ways, so the other player's game comes to the same answer about you.
+        public static bool IsFriendOrBuddy(ulong id)
+        {
+            try
+            {
+                if (SteamFriends.HasFriend(new CSteamID(id), EFriendFlags.k_EFriendFlagImmediate))
+                {
+                    return true;
+                }
+            }
+            catch (Exception)
+            {
+                // Steam has gone away.
+            }
+            return IsBuddy(id);
+        }
+
+        private static bool _buddyUpLooked;
+        private static PropertyInfo _buddyInstance;
+        private static PropertyInfo _buddyList;
+        private static MethodInfo _isBuddy;
+
+        // Buddy Up's buddies: BuddyController.Instance.BuddyList.IsBuddy(id), found by name so
+        // Pass Notes works without it.
+        private static bool IsBuddy(ulong id)
+        {
+            if (!_buddyUpLooked)
+            {
+                _buddyUpLooked = true;
+                Type controller = AccessTools.TypeByName("BuddyUp.BuddyController");
+                Type buddies = AccessTools.TypeByName("BuddyUp.Buddies");
+                if (controller != null && buddies != null)
+                {
+                    _buddyInstance = AccessTools.Property(controller, "Instance");
+                    _buddyList = AccessTools.Property(controller, "BuddyList");
+                    _isBuddy = AccessTools.Method(buddies, "IsBuddy", new[] { typeof(ulong) });
+                }
+            }
+            if (_buddyInstance == null || _buddyList == null || _isBuddy == null)
+            {
+                return false;
+            }
+            try
+            {
+                object instance = _buddyInstance.GetValue(null);
+                object list = instance != null ? _buddyList.GetValue(instance) : null;
+                return list != null && (bool)_isBuddy.Invoke(list, new object[] { id });
+            }
+            catch (Exception)
+            {
+                return false;
+            }
         }
 
         // True if you've muted this player's chat or ignored them in the game's player list

@@ -5,11 +5,22 @@ using System.Text;
 
 namespace PassNotes
 {
+    // Who may pass you notes: your NotesFrom setting, which HELLO and HERE tell the others.
+    internal enum NotesFrom
+    {
+        Anyone,             // everyone in the session who has the mod
+        FriendsAndBuddies,  // your Steam friends and your Buddy Up buddies
+        Nobody,
+    }
+
     // What Pass Notes sends, as text. No Unity or Steam in here, so it can be checked outside the game.
     //
     // To everyone in the session with the mod (Steam lobby chat, ASCII):
-    //   OTPN1 HELLO <version>     "I've just arrived and have Pass Notes"; everyone with it answers
-    //   OTPN1 HERE <version>      "so do I"
+    //   OTPN1 HELLO <version> <from>   "I've just arrived and have Pass Notes"; everyone with it answers
+    //   OTPN1 HERE <version> <from>    "so do I", and again whenever <from> changes
+    // <from> says who may pass you notes: anyone, friends or nobody. Version 1 didn't send it, and
+    // a missing or unknown word counts as anyone. It only spares the others writing notes that
+    // won't arrive: each game decides for itself which notes it takes.
     //
     // To one player (Steam's player-to-player messages, UTF-8), which nobody else gets:
     //   OTPN1 MSG <id> <text>     a note; the id counts up per sender
@@ -17,7 +28,7 @@ namespace PassNotes
     internal static class Wire
     {
         public const string Tag = "OTPN1";
-        public const int Version = 1;
+        public const int Version = 2;
 
         // A note's longest text, in letters (the game's chat stops at 250). There has to be some
         // limit, since any player with the mod can pass you a note and their game can't be trusted.
@@ -30,9 +41,18 @@ namespace PassNotes
         public const string Msg = "MSG";
         public const string Ack = "ACK";
 
-        public static string HelloLine() => $"{Tag} {Hello} {Version}";
+        private const string FromAnyone = "anyone";
+        private const string FromFriends = "friends";
+        private const string FromNobody = "nobody";
 
-        public static string HereLine() => $"{Tag} {Here} {Version}";
+        public static string HelloLine(NotesFrom from) => $"{Tag} {Hello} {Version} {Word(from)}";
+
+        public static string HereLine(NotesFrom from) => $"{Tag} {Here} {Version} {Word(from)}";
+
+        private static string Word(NotesFrom from)
+        {
+            return from == NotesFrom.FriendsAndBuddies ? FromFriends : from == NotesFrom.Nobody ? FromNobody : FromAnyone;
+        }
 
         public static byte[] MsgPacket(int id, string text)
         {
@@ -47,7 +67,14 @@ namespace PassNotes
         // A lobby chat line of ours: HELLO or HERE. False for anything else.
         public static bool TryReadBroadcast(byte[] bytes, int length, out string kind)
         {
+            return TryReadBroadcast(bytes, length, out kind, out _);
+        }
+
+        // The same, with who the sender takes notes from (anyone, if they didn't say).
+        public static bool TryReadBroadcast(byte[] bytes, int length, out string kind, out NotesFrom from)
+        {
             kind = null;
+            from = NotesFrom.Anyone;
             if (bytes == null || length <= 0 || length > 64)
             {
                 return false;
@@ -58,6 +85,12 @@ namespace PassNotes
                 return false;
             }
             kind = words[1];
+            if (words.Length >= 4)
+            {
+                from = words[3] == FromFriends ? NotesFrom.FriendsAndBuddies
+                    : words[3] == FromNobody ? NotesFrom.Nobody
+                    : NotesFrom.Anyone;
+            }
             return true;
         }
 

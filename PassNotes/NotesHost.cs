@@ -63,8 +63,13 @@ namespace PassNotes
             _instance = this;
             _book = new Notebook(_net)
             {
-                Accepts = player => !Game.MutedOrIgnored(player),
+                Muted = Game.MutedOrIgnored,
+                IsFriend = Game.IsFriendOrBuddy,
             };
+            _book.SetSetting(S.From.Value);
+            BlockFile.Load(_book.Blocks);
+            _book.Blocks.Changed += () => BlockFile.Save(_book.Blocks);
+            _book.Dropped += OnDropped;
             _twin = new ChatTwin(_net, _book);
             _window = gameObject.AddComponent<NotesWindow>();
             _window.Init(_net, _book);
@@ -102,6 +107,14 @@ namespace PassNotes
             _window.Forget();
         }
 
+        private static void OnDropped(ulong player, string why)
+        {
+            if (S.DebugLog.Value)
+            {
+                Plugin.Log.LogInfo($"Didn't take a note from {Steamworks.SteamFriends.GetFriendPersonaName(new Steamworks.CSteamID(player))}: {why}.");
+            }
+        }
+
         private void OnArrived(Conversation c, Note note)
         {
             if (_useTwin)
@@ -118,6 +131,8 @@ namespace PassNotes
         {
             try
             {
+                // The setting can change from the notes box, or the .cfg file while the game runs.
+                _book.SetSetting(S.From.Value);
                 _net.Update();
                 _book.Update(Time.unscaledTimeAsDouble);
             }
