@@ -1,3 +1,7 @@
+## 0.1.1
+
+- The gear button at the end of the icon row can hide until you need it. Right-click the gear to arrange the icons and tick **Hide the gear until the mouse is near**: the gear fades out, and comes back when the mouse is near the icon row or the corner of the screen. Its place stays empty, so the icons never move. Tried in the game and works.
+
 ## 0.1.0
 
 - First version: a dev console that drops down from the top of the screen (the ` key or the bubble icon), with soft teal pixel text and bubbles.
