@@ -176,6 +176,7 @@ namespace RoomHop
         private bool _clearFocus;
         private bool _iconClicked;
         private bool _iconRightClicked;
+        private bool _quitting;
         // Clicks in the window, acted on in Update (outside the GUI pass).
         private readonly List<Action> _clicks = new List<Action>();
 
@@ -235,6 +236,7 @@ namespace RoomHop
                 IsMouseOver = false;
             }
             Hopper.Said -= OnSaid;
+            StopSteam();
             if (_saved.Dirty)
             {
                 _saved.Save();
@@ -262,9 +264,28 @@ namespace RoomHop
             }
         }
 
+        private void StopSteam()
+        {
+            try
+            {
+                _channel.Stop();
+                _search.Stop();
+                LobbyData.Stop();
+                if (!_quitting)
+                {
+                    Hopper.Close();
+                }
+            }
+            catch (Exception e)
+            {
+                Plugin.Log.LogError(e);
+            }
+        }
+
         // When you were last in this session is only written now and then, so quitting writes it.
         private void OnApplicationQuit()
         {
+            _quitting = true;
             _saved.Save();
         }
 

@@ -125,6 +125,28 @@ namespace DeskSwarm
             Plugin.Log.LogInfo("Stopped flying.");
         }
 
+        // The mod is being taken out: you stay sitting where you are, level, and the "left this area"
+        // events that would wait for you to stand up go out now.
+        public void Finish(PlayerFocusController me)
+        {
+            StopPiloting(me);
+            if (Game.CanFly(me) && _sitter == me)
+            {
+                if (_managing)
+                {
+                    Game.MoveSeated(me, _base, Quaternion.Euler(0f, _yaw, 0f), _yaw);
+                }
+                if (_flown)
+                {
+                    AreaExits.LeaveOld(me, _sitAreas);
+                }
+            }
+            _sitter = null;
+            _sitAreas = null;
+            _managing = false;
+            _flown = false;
+        }
+
         // After you pick a focus activity (also when switching while flying): the game starts the
         // camera drifting again.
         public void OnFocusPicked()

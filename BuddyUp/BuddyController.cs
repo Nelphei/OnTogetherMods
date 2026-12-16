@@ -48,6 +48,7 @@ namespace BuddyUp
         private PlayerMovementController _move;
         private bool _wasSitting;
         private bool _gluePaused;
+        private bool _quitting;
         private ulong _pendingRide;
         private float _pendingRideUntil;
 
@@ -98,9 +99,15 @@ namespace BuddyUp
             Application.onBeforeRender += OnBeforeRender;
         }
 
+        private void OnApplicationQuit()
+        {
+            _quitting = true;
+        }
+
         private void OnDestroy()
         {
             Application.onBeforeRender -= OnBeforeRender;
+            Leave();
             if (Instance == this)
             {
                 Instance = null;
@@ -109,6 +116,34 @@ namespace BuddyUp
             _blocker?.Destroy();
             _canvas.Destroy();
             _noticeBox.Destroy();
+        }
+
+        // The mod is being taken out while the game runs on (Live Swap putting a new build in): gets
+        // you off a head, stops walking and says goodbye, as if you'd left. When the game itself is
+        // closing, Steam tells the others.
+        private void Leave()
+        {
+            try
+            {
+                if (!_quitting)
+                {
+                    _following.Stop(_buddies);
+                    _riding.Stop(_me, _buddies, Dismount.Beside);
+                    _tracker.Finish(_me);
+                }
+            }
+            catch (Exception e)
+            {
+                Plugin.Log.LogError(e);
+            }
+            try
+            {
+                _buddies.Close(sayGoodbye: !_quitting);
+            }
+            catch (Exception e)
+            {
+                Plugin.Log.LogError(e);
+            }
         }
 
         // You picked a focus activity (also a switch, and when another mod sat you down).

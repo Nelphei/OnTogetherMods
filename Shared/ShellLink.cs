@@ -32,7 +32,14 @@ namespace OnTogetherMods.Shared
             Func<string[], int, string[]> complete = null)
         {
             Table()[name.ToLowerInvariant()] = new object[] { mod, usage, help, run, complete };
+            AppDomain.CurrentDomain.SetData(AddedKey, AddedCount + 1);
         }
+
+        // Counts up with every Add, so Bubble Shell also notices a command that was added again: a
+        // mod's new copy, swapped in while the game runs, takes its old copy's commands over.
+        public const string AddedKey = "OnTogetherMods.BubbleShell.Added";
+
+        public static int AddedCount => AppDomain.CurrentDomain.GetData(AddedKey) is int n ? n : 0;
 
         // A command that starts something steered with the keys (flying your desk, Photo Mode's camera)
         // calls this, so the console hands the keyboard back to the game (it stays open; clicking it

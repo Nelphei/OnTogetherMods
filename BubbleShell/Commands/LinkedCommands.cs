@@ -5,37 +5,44 @@ using OnTogetherMods.Shared;
 namespace BubbleShell
 {
     // Commands other mods add through Shared/ShellLink.cs (outfit, spot, swarm...). They're picked up
-    // whenever the list grows, since mods load in any order. A name that's already a Bubble Shell
-    // command is left out.
+    // whenever something is added, since mods load in any order, and a mod that's swapped for a new
+    // build adds its commands again. A name that's already a Bubble Shell command is left out.
     internal static class LinkedCommands
     {
         private static int _seen = -1;
+        private static int _added = -1;
 
         public static void Sync(Shell shell)
         {
             Hashtable table = ShellLink.Table();
-            if (table.Count == _seen)
+            int added = ShellLink.AddedCount;
+            if (table.Count == _seen && added == _added)
             {
                 return;
             }
             _seen = table.Count;
+            _added = added;
             foreach (DictionaryEntry pair in table)
             {
                 if (!(pair.Key is string name) || !(pair.Value is object[] entry) || entry.Length < ShellLink.Size ||
-                    !(entry[ShellLink.RunIndex] is Func<string[], string> run))
+                    !(entry[ShellLink.RunIndex] is Func<string[], string>))
                 {
                     continue;
                 }
                 Command existing = shell.Find(name);
                 if (existing != null)
                 {
-                    if (existing.Group != (entry[ShellLink.ModIndex] as string))
+                    if (existing.Group == (entry[ShellLink.ModIndex] as string))
+                    {
+                        existing.Usage = entry[ShellLink.UsageIndex] as string ?? name;
+                        existing.Help = entry[ShellLink.HelpIndex] as string ?? "";
+                    }
+                    else
                     {
                         Plugin.Log.LogWarning($"{entry[ShellLink.ModIndex]} adds a command called {name}, but Bubble Shell has one already, so it's left out.");
                     }
                     continue;
                 }
-                var complete = entry[ShellLink.CompleteIndex] as Func<string[], int, string[]>;
                 shell.Register(new Command
                 {
                     Name = name,
@@ -44,12 +51,21 @@ namespace BubbleShell
                     Help = entry[ShellLink.HelpIndex] as string ?? "",
                     Run = (s, a) =>
                     {
-                        Show(s, run(Words(a)));
+                        // Looked up when it's used, so it's always the running copy's.
+                        if (Entry(name)?[ShellLink.RunIndex] is Func<string[], string> run)
+                        {
+                            Show(s, run(Words(a)));
+                        }
                         return null;
                     },
-                    Complete = complete == null ? null : (CommandComplete)((s, a, i) => complete(Words(a), i)),
+                    Complete = (s, a, i) => (Entry(name)?[ShellLink.CompleteIndex] as Func<string[], int, string[]>)?.Invoke(Words(a), i),
                 });
             }
+        }
+
+        private static object[] Entry(string name)
+        {
+            return ShellLink.Table()[name] is object[] entry && entry.Length >= ShellLink.Size ? entry : null;
         }
 
         private static string[] Words(Args args)

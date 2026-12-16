@@ -154,6 +154,20 @@ namespace PassNotes
             return true;
         }
 
+        // The mod is being taken out. Steam would go on calling this copy for as long as the game
+        // runs. The lines to other players stay open: a new copy of the mod goes on using them.
+        public void Stop()
+        {
+            _chatMsg?.Dispose();
+            _chatUpdate?.Dispose();
+            _sessionRequest?.Dispose();
+            _sessionFailed?.Dispose();
+            _chatMsg = null;
+            _chatUpdate = null;
+            _sessionRequest = null;
+            _sessionFailed = null;
+        }
+
         private static string NameOf(ulong id)
         {
             try

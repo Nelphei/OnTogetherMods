@@ -161,6 +161,18 @@ namespace DeskSwarm
             Following = 0;
         }
 
+        // The mod is being taken out: you leave the swarm you follow, yours is over, and Steam's
+        // messages stop coming here.
+        public void Close(bool sayGoodbye)
+        {
+            if (sayGoodbye)
+            {
+                End();
+                Leave();
+            }
+            _lobby.Stop();
+        }
+
         public void SetFormation(Formation formation)
         {
             if (Mine != null && Mine.Formation != formation)

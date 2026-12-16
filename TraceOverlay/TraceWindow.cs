@@ -74,6 +74,9 @@ namespace TraceOverlay
             _instance = this;
             _blocker = new ClickBlocker("TraceOverlay ClickBlocker");
             _opacity = S.Opacity.Value;
+            // Started while you're already drawing (Live Swap putting a new build in): the patch that
+            // remembers it has missed it. Finds nothing when the game has only just started.
+            Drawing = FindAnyObjectByType<DrawingManager>(FindObjectsInactive.Include);
         }
 
         private void OnDestroy()

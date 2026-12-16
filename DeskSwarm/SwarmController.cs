@@ -52,6 +52,7 @@ namespace DeskSwarm
         private Rect _screenRect;
         private int _drawnFrame = -100;
         private string _notice;
+        private bool _quitting;
         private float _noticeUntil;
 
         private GUIStyle _titleStyle;
@@ -69,8 +70,14 @@ namespace DeskSwarm
             _swarms.Notice += Notice;
         }
 
+        private void OnApplicationQuit()
+        {
+            _quitting = true;
+        }
+
         private void OnDestroy()
         {
+            Leave();
             if (Instance == this)
             {
                 Instance = null;
@@ -79,6 +86,31 @@ namespace DeskSwarm
             _blocker?.Destroy();
             _canvas.Destroy();
             _noticeBox.Destroy();
+        }
+
+        // The mod is being taken out while the game runs on (Live Swap putting a new build in): stops
+        // flying and leaves the swarm. When the game itself is closing, Steam tells the others.
+        private void Leave()
+        {
+            try
+            {
+                if (!_quitting)
+                {
+                    _flight.Finish(_me);
+                }
+            }
+            catch (Exception e)
+            {
+                Plugin.Log.LogError(e);
+            }
+            try
+            {
+                _swarms.Close(sayGoodbye: !_quitting);
+            }
+            catch (Exception e)
+            {
+                Plugin.Log.LogError(e);
+            }
         }
 
         public void OnFocusPicked()

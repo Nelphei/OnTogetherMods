@@ -145,6 +145,19 @@ namespace RoomHop
             }
         }
 
+        // The mod is being taken out: a request that's waiting is cancelled (its answer is read by this
+        // copy's patch), and Steam's answers stop coming here.
+        public static void Close()
+        {
+            if (Stage == HopStage.Asking)
+            {
+                Game.CancelAsk();
+            }
+            Stop(null);
+            _dataCallback?.Dispose();
+            _dataCallback = null;
+        }
+
         // Every frame, from the window's Update.
         public static void Update()
         {

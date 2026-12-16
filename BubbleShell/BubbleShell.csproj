@@ -16,6 +16,8 @@
     <Compile Include="..\Shared\ClickBlocker.cs" Link="Shared\ClickBlocker.cs" />
     <!-- Players' names from their name tags (players, tp). -->
     <Compile Include="..\Shared\PlayerNames.cs" Link="Shared\PlayerNames.cs" />
+    <!-- Reads from another mod, whichever copy of it is running. -->
+    <Compile Include="..\Shared\ModLink.cs" Link="Shared\ModLink.cs" />
     <!-- Commands other mods add to the console (outfit, spot, swarm...). -->
     <Compile Include="..\Shared\ShellLink.cs" Link="Shared\ShellLink.cs" />
   </ItemGroup>

@@ -284,6 +284,19 @@ namespace BuddyUp
             Ended?.Invoke(id);
         }
 
+        // The mod is being taken out: nobody's your buddy any more, and Steam's messages stop coming here.
+        public void Close(bool sayGoodbye)
+        {
+            if (sayGoodbye)
+            {
+                foreach (ulong id in _buddies.ToList())
+                {
+                    End(id);
+                }
+            }
+            _lobby.Stop();
+        }
+
         public void SendRide(ulong carrier, float height)
         {
             if (carrier != 0 && carrier != MyCarrier)

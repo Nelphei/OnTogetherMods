@@ -169,6 +169,13 @@ namespace RoomHop
             }
         }
 
+        // The mod is being taken out: the answer that's still on its way isn't waited for.
+        public void Stop()
+        {
+            _call?.Dispose();
+            _call = null;
+        }
+
         private void Request()
         {
             // The filters only hold for the next RequestLobbyList, so they're added each time.

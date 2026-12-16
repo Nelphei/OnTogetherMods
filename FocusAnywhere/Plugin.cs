@@ -17,6 +17,7 @@ namespace FocusAnywhere
         internal static Settings Settings;
 
         private GameObject _host;
+        private bool _quitting;
 
         private void Awake()
         {
@@ -41,11 +42,36 @@ namespace FocusAnywhere
                 $"Objects: {Choices.Summary()}.");
         }
 
+        private void OnApplicationQuit()
+        {
+            _quitting = true;
+        }
+
         private void OnDestroy()
         {
+            if (!_quitting)
+            {
+                PutBack();
+            }
             if (_host != null)
             {
                 Destroy(_host);
+            }
+        }
+
+        // The mod is being taken out while the game runs on (Live Swap putting a new build in): the
+        // focus menu, its lists and your activity's objects go back to the game's own.
+        private static void PutBack()
+        {
+            try
+            {
+                NoObjects.Restore();
+                MenuSlots.RemoveExtraSlots();
+                ActivityList.Restore();
+            }
+            catch (System.Exception e)
+            {
+                Log.LogError(e);
             }
         }
     }

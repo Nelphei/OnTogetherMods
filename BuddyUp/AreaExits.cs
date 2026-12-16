@@ -93,6 +93,18 @@ namespace BuddyUp
             }
         }
 
+        // The mod is being taken out, maybe while you still sit: the "left" events can't wait for you
+        // to stand up.
+        public void Finish(PlayerFocusController me)
+        {
+            if (_sitter != null && _sitter == me)
+            {
+                AreaExits.LeaveOld(me, _areas);
+            }
+            _sitter = null;
+            _areas = null;
+        }
+
         // Call every frame.
         public void Update(PlayerFocusController me)
         {

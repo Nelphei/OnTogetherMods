@@ -108,6 +108,19 @@ namespace CardTable
             }
         }
 
+        // The mod is being taken out. Steam would go on calling this copy for as long as the game runs.
+        public void Stop()
+        {
+            _chatMsg?.Dispose();
+            _chatUpdate?.Dispose();
+            _sessionRequest?.Dispose();
+            _connectFail?.Dispose();
+            _chatMsg = null;
+            _chatUpdate = null;
+            _sessionRequest = null;
+            _connectFail = null;
+        }
+
         public static string NameOf(ulong id)
         {
             try

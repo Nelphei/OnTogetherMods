@@ -20,6 +20,7 @@ namespace BuddyUp
         private const int WorldScene = 2;
         private const string HeadBone = "mixamorig:Head";
         private const string DeskSnapGuid = "nelphei.ontogether.desksnap";
+        private const string DeskSwarmGuid = "nelphei.ontogether.deskswarm";
 
         // Where the game puts you back when you stand up.
         private static readonly AccessTools.FieldRef<PlayerFocusController, Vector3> PreFocusPosition =
@@ -45,10 +46,11 @@ namespace BuddyUp
         // Each player's head bone, found once.
         private static readonly Dictionary<PlayerController, Transform> Heads = new Dictionary<PlayerController, Transform>();
 
-        private static ConfigEntry<bool> _deskSnapOn;
-        private static bool _lookedForDeskSnap;
-        private static Func<bool> _deskSwarmPiloting;
-        private static bool _lookedForDeskSwarm;
+        // Read from Desk Snap and Desk Swarm, if they're installed.
+        private static readonly ModLink<ConfigEntry<bool>> DeskSnapEnabled = new ModLink<ConfigEntry<bool>>(DeskSnapGuid,
+            plugin => plugin.Config.TryGetEntry("Snap", "Enabled", out ConfigEntry<bool> entry) ? entry : null);
+        private static readonly ModLink<Func<bool>> Piloting = new ModLink<Func<bool>>(DeskSwarmGuid,
+            plugin => ModLink.Flag(plugin, "DeskSwarm.Flight", "IsPiloting"));
         private static float _standUpUntil = -1f;
 
         // Cheap to check every frame. Singletons are only looked up in the world: on the main menu
@@ -364,45 +366,13 @@ namespace BuddyUp
         // True when Desk Snap is installed with snapping on: it lines desks up itself when you sit down.
         public static bool DeskSnapOn()
         {
-            if (!_lookedForDeskSnap)
-            {
-                _lookedForDeskSnap = true;
-                if (Chainloader.PluginInfos.TryGetValue(DeskSnapGuid, out PluginInfo info) && info.Instance != null)
-                {
-                    info.Instance.Config.TryGetEntry("Snap", "Enabled", out _deskSnapOn);
-                }
-            }
-            return _deskSnapOn != null && _deskSnapOn.Value;
+            return DeskSnapEnabled.Value?.Value ?? false;
         }
 
         // True while Desk Swarm is flying your desk with the keys.
         public static bool DeskSwarmPiloting()
         {
-            if (!_lookedForDeskSwarm)
-            {
-                _lookedForDeskSwarm = true;
-                try
-                {
-                    Type flight = AccessTools.TypeByName("DeskSwarm.Flight");
-                    var getter = flight != null ? AccessTools.PropertyGetter(flight, "IsPiloting") : null;
-                    if (getter != null)
-                    {
-                        _deskSwarmPiloting = AccessTools.MethodDelegate<Func<bool>>(getter);
-                    }
-                }
-                catch (Exception e)
-                {
-                    Plugin.Log.LogWarning($"Couldn't check Desk Swarm: {e.Message}");
-                }
-            }
-            try
-            {
-                return _deskSwarmPiloting != null && _deskSwarmPiloting();
-            }
-            catch (Exception)
-            {
-                return false;
-            }
+            return Piloting.Value?.Invoke() ?? false;
         }
 
         private static bool IsPlayerOrPet(Collider collider)

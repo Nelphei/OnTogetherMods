@@ -162,6 +162,9 @@ namespace CardDesigner
                 _history[i] = new History();
             }
             _presets.Load();
+            // Started after the customization screen did (Live Swap putting a new build in): the patch
+            // that remembers it has missed it. Finds nothing when the game has only just started.
+            Game.Customization = FindAnyObjectByType<CustomizationUIController>(FindObjectsInactive.Include);
         }
 
         private void OnDestroy()

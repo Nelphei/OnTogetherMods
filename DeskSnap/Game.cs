@@ -5,6 +5,7 @@ using BepInEx;
 using BepInEx.Bootstrap;
 using EZhex1991.EZSoftBone;
 using HarmonyLib;
+using OnTogetherMods.Shared;
 using PurrNet;
 using UnityEngine;
 
@@ -44,8 +45,17 @@ namespace DeskSnap
         public static readonly AccessTools.FieldRef<GameSettings, List<bool>> LandIsDesk =
             AccessTools.FieldRefAccess<GameSettings, List<bool>>("_isDesk");
 
-        private static Func<bool> _emoteSyncJoining;
-        private static bool _lookedForEmoteSync;
+        private static readonly ModLink<Func<bool>> EmoteSyncJoin = new ModLink<Func<bool>>(EmoteSyncGuid, plugin =>
+        {
+            Func<bool> joining = ModLink.Flag(plugin, "EmoteSync.FocusJoin", "Joining");
+            if (Plugin.Settings.DebugLog.Value)
+            {
+                Plugin.Log.LogInfo(joining != null
+                    ? "Found Emote Sync: desks snap after its focus joins too."
+                    : "This Emote Sync is too old, so only your own picks are checked for joins.");
+            }
+            return joining;
+        });
 
         // True while you're sitting in free focus (not at a seat spot) with your desk out.
         public static bool IsAtOwnDesk(PlayerFocusController me)
@@ -62,26 +72,7 @@ namespace DeskSnap
         // Read through reflection, so this mod works with or without Emote Sync.
         public static bool EmoteSyncJoining()
         {
-            if (!_lookedForEmoteSync)
-            {
-                _lookedForEmoteSync = true;
-                if (Chainloader.PluginInfos.TryGetValue(EmoteSyncGuid, out PluginInfo info) && info.Instance != null)
-                {
-                    Type join = info.Instance.GetType().Assembly.GetType("EmoteSync.FocusJoin");
-                    MethodInfo getter = join != null ? AccessTools.PropertyGetter(join, "Joining") : null;
-                    if (getter != null)
-                    {
-                        _emoteSyncJoining = (Func<bool>)Delegate.CreateDelegate(typeof(Func<bool>), getter);
-                    }
-                }
-                if (Plugin.Settings.DebugLog.Value)
-                {
-                    Plugin.Log.LogInfo(_emoteSyncJoining != null
-                        ? "Found Emote Sync: desks snap after its focus joins too."
-                        : "Emote Sync isn't installed (or is too old), so only your own picks are checked for joins.");
-                }
-            }
-            return _emoteSyncJoining != null && _emoteSyncJoining();
+            return EmoteSyncJoin.Value?.Invoke() ?? false;
         }
 
         // True when this player is in one of the game's seat spots (bench, classroom desk, swan...).

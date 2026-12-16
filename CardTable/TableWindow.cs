@@ -210,6 +210,7 @@ namespace CardTable
                 SaveNow();
             }
             LeaveGoFish();
+            _net?.Stop();
             _art?.Destroy();
             _blocker?.Destroy();
         }

@@ -131,6 +131,10 @@ namespace NameDesigner
             SessionNameLink.SetDesigner(OpenForSessionManager);
             // Lets Card Designer's "Design name" button open the Name tab.
             NameDesignerLink.SetDesigner(OpenForCard);
+            // Started after these screens did (Live Swap putting a new build in): the patches that
+            // remember them have missed it. Finds nothing when the game has only just started.
+            Game.Menu = FindAnyObjectByType<MainMenuUIController>(FindObjectsInactive.Include);
+            Game.Customization = FindAnyObjectByType<CustomizationUIController>(FindObjectsInactive.Include);
         }
 
         private void OnDestroy()

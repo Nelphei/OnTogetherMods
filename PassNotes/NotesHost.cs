@@ -88,6 +88,7 @@ namespace PassNotes
             {
                 _instance = null;
             }
+            _net.Stop();
             try
             {
                 _twin.Destroy();

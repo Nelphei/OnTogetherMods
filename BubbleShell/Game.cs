@@ -1,5 +1,6 @@
 using System;
 using System.Collections.Generic;
+using System.Reflection;
 using System.Text.RegularExpressions;
 using BepInEx;
 using BepInEx.Bootstrap;
@@ -67,8 +68,13 @@ namespace BubbleShell
 
         private static int _solid;
         private static float _standUpUntil = -1f;
-        private static Func<bool> _deskSwarmPiloting;
-        private static bool _lookedForDeskSwarm;
+        // Read from Buddy Up and Desk Swarm, if they're installed.
+        private static readonly ModLink<Func<ulong>> RidingOn = new ModLink<Func<ulong>>("nelphei.ontogether.buddyup",
+            plugin => Number(plugin, "BuddyUp.BuddyController", "_riding", "Carrier"));
+        private static readonly ModLink<Func<ulong>> Following = new ModLink<Func<ulong>>("nelphei.ontogether.deskswarm",
+            plugin => Number(plugin, "DeskSwarm.SwarmController", "_swarms", "Following"));
+        private static readonly ModLink<Func<bool>> Piloting = new ModLink<Func<bool>>("nelphei.ontogether.deskswarm",
+            plugin => ModLink.Flag(plugin, "DeskSwarm.Flight", "IsPiloting"));
         private static bool? _anyGround;
 
         // ---- Where you are ----
@@ -247,13 +253,21 @@ namespace BubbleShell
         // True while Buddy Up has you riding on someone's head (it puts you back on it every frame).
         public static bool BuddyUpRiding()
         {
+            return IsSet(RidingOn);
+        }
+
+        // True while your desk follows someone's Desk Swarm swarm (it flies to its spot every frame).
+        public static bool DeskSwarmFollowing()
+        {
+            return IsSet(Following);
+        }
+
+        private static bool IsSet(ModLink<Func<ulong>> id)
+        {
             try
             {
-                Type controller = AccessTools.TypeByName("BuddyUp.BuddyController");
-                object instance = controller != null ? AccessTools.Property(controller, "Instance")?.GetValue(null) : null;
-                object riding = instance != null ? AccessTools.Field(controller, "_riding")?.GetValue(instance) : null;
-                object carrier = riding != null ? AccessTools.Property(riding.GetType(), "Carrier")?.GetValue(riding) : null;
-                return carrier is ulong id && id != 0;
+                Func<ulong> read = id.Value;
+                return read != null && read() != 0;
             }
             catch (Exception)
             {
@@ -261,21 +275,28 @@ namespace BubbleShell
             }
         }
 
-        // True while your desk follows someone's Desk Swarm swarm (it flies to its spot every frame).
-        public static bool DeskSwarmFollowing()
+        // Reads a number kept by a part of another mod's controller: controller.Instance.part.number.
+        // 0 while the controller isn't there.
+        private static Func<ulong> Number(BaseUnityPlugin plugin, string controller, string part, string number)
         {
-            try
+            Type type = ModLink.Type(plugin, controller);
+            if (type == null)
             {
-                Type controller = AccessTools.TypeByName("DeskSwarm.SwarmController");
-                object instance = controller != null ? AccessTools.Property(controller, "Instance")?.GetValue(null) : null;
-                object swarms = instance != null ? AccessTools.Field(controller, "_swarms")?.GetValue(instance) : null;
-                object following = swarms != null ? AccessTools.Property(swarms.GetType(), "Following")?.GetValue(swarms) : null;
-                return following is ulong id && id != 0;
+                return null;
             }
-            catch (Exception)
+            PropertyInfo instance = AccessTools.Property(type, "Instance");
+            FieldInfo field = AccessTools.Field(type, part);
+            PropertyInfo value = field != null ? AccessTools.Property(field.FieldType, number) : null;
+            if (instance == null || value == null)
             {
-                return false;
+                return null;
             }
+            return () =>
+            {
+                object running = instance.GetValue(null);
+                object holder = running != null ? field.GetValue(running) : null;
+                return holder != null && value.GetValue(holder) is ulong id ? id : 0;
+            };
         }
 
         // The top of the ground or water within `depth` below `from`, not counting players or pets.
@@ -334,31 +355,7 @@ namespace BubbleShell
         // True while Desk Swarm is flying your desk with the keys (standing up would drop you).
         public static bool DeskSwarmPiloting()
         {
-            if (!_lookedForDeskSwarm)
-            {
-                _lookedForDeskSwarm = true;
-                try
-                {
-                    Type flight = AccessTools.TypeByName("DeskSwarm.Flight");
-                    var getter = flight != null ? AccessTools.PropertyGetter(flight, "IsPiloting") : null;
-                    if (getter != null)
-                    {
-                        _deskSwarmPiloting = AccessTools.MethodDelegate<Func<bool>>(getter);
-                    }
-                }
-                catch (Exception e)
-                {
-                    Plugin.Log.LogWarning($"Couldn't check Desk Swarm: {e.Message}");
-                }
-            }
-            try
-            {
-                return _deskSwarmPiloting != null && _deskSwarmPiloting();
-            }
-            catch (Exception)
-            {
-                return false;
-            }
+            return Piloting.Value?.Invoke() ?? false;
         }
 
         // True when Focus Anywhere is installed with its "any ground" setting on (sit anywhere).

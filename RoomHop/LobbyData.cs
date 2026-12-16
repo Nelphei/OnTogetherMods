@@ -75,6 +75,13 @@ namespace RoomHop
             return Entries.TryGetValue(lobby, out Entry entry) && Time.unscaledTime - entry.AskedAt < OursSeconds;
         }
 
+        // The mod is being taken out: Steam's answers stop coming here.
+        public static void Stop()
+        {
+            _callback?.Dispose();
+            _callback = null;
+        }
+
         private static void OnData(LobbyDataUpdate_t data)
         {
             if (!Entries.TryGetValue(data.m_ulSteamIDLobby, out Entry entry))

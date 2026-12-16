@@ -151,36 +151,36 @@ namespace PassNotes
             return IsBuddy(id);
         }
 
-        private static bool _buddyUpLooked;
-        private static PropertyInfo _buddyInstance;
-        private static PropertyInfo _buddyList;
-        private static MethodInfo _isBuddy;
-
         // Buddy Up's buddies: BuddyController.Instance.BuddyList.IsBuddy(id), found by name so
         // Pass Notes works without it.
+        private static readonly ModLink<Func<ulong, bool>> Buddies = new ModLink<Func<ulong, bool>>("nelphei.ontogether.buddyup", plugin =>
+        {
+            Type controller = ModLink.Type(plugin, "BuddyUp.BuddyController");
+            Type buddies = ModLink.Type(plugin, "BuddyUp.Buddies");
+            if (controller == null || buddies == null)
+            {
+                return null;
+            }
+            PropertyInfo running = AccessTools.Property(controller, "Instance");
+            PropertyInfo buddyList = AccessTools.Property(controller, "BuddyList");
+            MethodInfo isBuddy = AccessTools.Method(buddies, "IsBuddy", new[] { typeof(ulong) });
+            if (running == null || buddyList == null || isBuddy == null)
+            {
+                return null;
+            }
+            return id =>
+            {
+                object instance = running.GetValue(null);
+                object list = instance != null ? buddyList.GetValue(instance) : null;
+                return list != null && (bool)isBuddy.Invoke(list, new object[] { id });
+            };
+        });
+
         private static bool IsBuddy(ulong id)
         {
-            if (!_buddyUpLooked)
-            {
-                _buddyUpLooked = true;
-                Type controller = AccessTools.TypeByName("BuddyUp.BuddyController");
-                Type buddies = AccessTools.TypeByName("BuddyUp.Buddies");
-                if (controller != null && buddies != null)
-                {
-                    _buddyInstance = AccessTools.Property(controller, "Instance");
-                    _buddyList = AccessTools.Property(controller, "BuddyList");
-                    _isBuddy = AccessTools.Method(buddies, "IsBuddy", new[] { typeof(ulong) });
-                }
-            }
-            if (_buddyInstance == null || _buddyList == null || _isBuddy == null)
-            {
-                return false;
-            }
             try
             {
-                object instance = _buddyInstance.GetValue(null);
-                object list = instance != null ? _buddyList.GetValue(instance) : null;
-                return list != null && (bool)_isBuddy.Invoke(list, new object[] { id });
+                return Buddies.Value?.Invoke(id) ?? false;
             }
             catch (Exception)
             {

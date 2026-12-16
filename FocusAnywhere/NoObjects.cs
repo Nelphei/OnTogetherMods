@@ -93,6 +93,29 @@ namespace FocusAnywhere
             }
         }
 
+        // The mod is being taken out: the activity's own objects all show again and the added ones
+        // don't, as when it's switched off. A new copy notes them again and follows the choices.
+        public static void Restore()
+        {
+            if (!_captured || _player == null || !_player.IsFocus)
+            {
+                return;
+            }
+            foreach (Item item in Items)
+            {
+                if (item.Obj != null && item.Obj.activeSelf == item.Added)
+                {
+                    item.Obj.SetActive(!item.Added);
+                }
+            }
+            if (_clearedIsDesk)
+            {
+                Game.SetIsDesk(_player, true);
+                UpdatePet();
+            }
+            Forget();
+        }
+
         private static void Capture(PlayerFocusController focus)
         {
             _player = focus;

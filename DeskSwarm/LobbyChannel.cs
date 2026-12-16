@@ -79,6 +79,15 @@ namespace DeskSwarm
             return sent;
         }
 
+        // The mod is being taken out. Steam would go on calling this copy for as long as the game runs.
+        public void Stop()
+        {
+            _chatMsg?.Dispose();
+            _chatUpdate?.Dispose();
+            _chatMsg = null;
+            _chatUpdate = null;
+        }
+
         public static string NameOf(CSteamID id)
         {
             try

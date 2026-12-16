@@ -63,6 +63,7 @@ namespace EmoteSync
         private bool _wasFocusing;
         private bool _on;
         private bool _firing;
+        private bool _quitting;
 
         // Drawn with TextMeshPro, so names keep the styling they have on name tags.
         private readonly TextBox _panelBox = new TextBox("EmoteSync Panel", TextAlignmentOptions.TopLeft);
@@ -89,8 +90,14 @@ namespace EmoteSync
             _lobby.LobbyChanged += OnLobbyChanged;
         }
 
+        private void OnApplicationQuit()
+        {
+            _quitting = true;
+        }
+
         private void OnDestroy()
         {
+            Leave();
             if (Instance == this)
             {
                 Instance = null;
@@ -162,6 +169,25 @@ namespace EmoteSync
             {
                 Plugin.Log.LogError(e);
                 _focusLocker.Reset();
+            }
+        }
+
+        // The mod is being taken out while the game runs on (Live Swap putting a new build in): the
+        // others hear that your sync is off. When the game itself is closing, Steam tells them.
+        private void Leave()
+        {
+            try
+            {
+                if (_on && !_quitting)
+                {
+                    _on = false;
+                    _lobby.Send("OFF");
+                }
+                _lobby.Stop();
+            }
+            catch (Exception e)
+            {
+                Plugin.Log.LogError(e);
             }
         }
 

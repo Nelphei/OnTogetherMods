@@ -72,6 +72,9 @@ namespace SongPlayer
         {
             _instance = this;
             _blocker = new ClickBlocker("SongPlayer ClickBlocker");
+            // Started while you already sit at an instrument (Live Swap putting a new build in): the
+            // patch that remembers it has missed it. Finds nothing when the game has only just started.
+            Music = FindAnyObjectByType<MusicManager>(FindObjectsInactive.Include);
         }
 
         private void OnDestroy()
@@ -82,6 +85,11 @@ namespace SongPlayer
                 IsMouseOver = false;
             }
             _blocker?.Destroy();
+            // Taken out in the middle of a song: let go of the keys it's holding.
+            if (_active && Music != null && Music.IsActive)
+            {
+                _performer.Stop();
+            }
         }
 
         private void Update()

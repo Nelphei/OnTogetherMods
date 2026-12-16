@@ -30,6 +30,13 @@ namespace RoomHop
             }
         }
 
+        // The mod is being taken out. Steam would go on calling this copy for as long as the game runs.
+        public void Stop()
+        {
+            _chatMsg?.Dispose();
+            _chatMsg = null;
+        }
+
         // "I'm hopping to this session", to everyone in the session you're leaving.
         public static bool SendHop(CSteamID from, ulong target)
         {

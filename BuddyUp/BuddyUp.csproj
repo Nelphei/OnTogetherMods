@@ -17,6 +17,8 @@
     <!-- The messages at the top of the screen, and player names in the window. -->
     <Compile Include="..\Shared\TextBox.cs" Link="Shared\TextBox.cs" />
     <Compile Include="..\Shared\PlayerNames.cs" Link="Shared\PlayerNames.cs" />
+    <!-- Reads from another mod, whichever copy of it is running. -->
+    <Compile Include="..\Shared\ModLink.cs" Link="Shared\ModLink.cs" />
     <!-- The buddy, ride and walk commands in Bubble Shell's console. -->
     <Compile Include="..\Shared\ShellLink.cs" Link="Shared\ShellLink.cs" />
   </ItemGroup>

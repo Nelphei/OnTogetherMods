@@ -14,6 +14,8 @@ namespace FocusAnywhere
     {
         // How many buttons the game's menu has and fills itself.
         private const int GameSlots = 11;
+        // In the names of the buttons this mod adds.
+        private const string Mark = "(Focus Anywhere ";
 
         public static void EnsureSlots(int needed)
         {
@@ -45,12 +47,31 @@ namespace FocusAnywhere
             }
         }
 
+        // The mod is being taken out, and its buttons run its code.
+        public static void RemoveExtraSlots()
+        {
+            UIManager ui = MonoSingleton<UIManager>.I;
+            RectTransform parent = ui != null ? ui.FocusSubItemParent : null;
+            if (parent == null)
+            {
+                return;
+            }
+            for (int i = parent.childCount - 1; i >= GameSlots; i--)
+            {
+                GameObject slot = parent.GetChild(i).gameObject;
+                if (slot.name.Contains(Mark))
+                {
+                    Object.Destroy(slot);
+                }
+            }
+        }
+
         private static void AddSlot(RectTransform parent)
         {
             Transform template = parent.GetChild(GameSlots - 1);
             GameObject slot = Object.Instantiate(template.gameObject, parent, false);
             int index = parent.childCount - 1;
-            slot.name = $"{template.name} (Focus Anywhere {index})";
+            slot.name = $"{template.name} {Mark}{index})";
             slot.SetActive(false);
 
             int switchedOff = 0;
