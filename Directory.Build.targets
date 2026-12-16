@@ -16,7 +16,24 @@
       <DeployContent Include="$(MSBuildProjectDirectory)\Content\*.*" />
     </ItemGroup>
 
-    <!-- If this fails with "file is being used by another process", close the game and build again. -->
+    <!-- While the game runs, its mods' DLLs (and PDBs) can't be written over or deleted, but they can be
+         renamed. So the old files are moved aside first, and the running game carries on with them. The
+         new ones start with the game's next start, or at once for a mod Live Swap can swap in.
+
+         Never delete the old files here. "del" does remove a file the game still has, and whatever the
+         game hasn't read of it yet turns to zeros, which would crash it (tried on a stand-in file). Live
+         Swap clears them away when the game starts. -->
+    <PropertyGroup>
+      <ReplacedDir>$(BepInExDir)\cache\replaced</ReplacedDir>
+      <ReplacedAt>$([System.DateTime]::UtcNow.Ticks)</ReplacedAt>
+    </PropertyGroup>
+    <ItemGroup>
+      <ReplacedFiles Include="$(PluginDeployDir)\$(TargetName).dll" Condition="Exists('$(PluginDeployDir)\$(TargetName).dll')" />
+      <ReplacedFiles Include="$(PluginDeployDir)\$(TargetName).pdb" Condition="Exists('$(PluginDeployDir)\$(TargetName).pdb')" />
+    </ItemGroup>
+    <Move SourceFiles="@(ReplacedFiles)" DestinationFiles="@(ReplacedFiles->'$(ReplacedDir)\%(Filename)%(Extension).$(ReplacedAt).old')" />
+
+    <!-- If a Content file fails with "file is being used by another process", close the game and build again. -->
     <Copy SourceFiles="@(DeployFiles)" DestinationFolder="$(PluginDeployDir)" Retries="2" RetryDelayMilliseconds="500" />
     <Copy SourceFiles="@(DeployContent)" DestinationFolder="$(PluginDeployDir)" SkipUnchangedFiles="true" Retries="2" RetryDelayMilliseconds="500" />
     <Message Importance="high" Text="Deployed $(TargetFileName) -> $(PluginDeployDir)" />

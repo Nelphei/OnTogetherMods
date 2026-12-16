@@ -69,6 +69,7 @@ namespace OnTogetherMods.Shared
         public const int BubbleShellOrder = 93;
         public const int SessionManagerOrder = 95;
         public const int RoomHopOrder = 96;
+        public const int LiveSwapOrder = 97;
 
         // The newest copy's host draws the row for every mod, so bump this whenever this file changes how
         // the row looks or behaves: the change then reaches players as soon as any one mod is updated.
