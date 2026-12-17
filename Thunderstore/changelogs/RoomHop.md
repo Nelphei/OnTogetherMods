@@ -1,3 +1,7 @@
+## 0.1.3
+
+- If the mod is taken out in the middle of a game, it stops listening for sessions right away, and a request to join that's still waiting for an answer is cancelled. Nothing changes in normal play. Taking it out was tried in the game and works, but not with a request waiting.
+
 ## 0.1.2
 
 - The gear button at the end of the icon row can hide until you need it. Right-click the gear to arrange the icons and tick **Hide the gear until the mouse is near**: the gear fades out, and comes back when the mouse is near the icon row or the corner of the screen. Its place stays empty, so the icons never move. Tried in the game and works.
