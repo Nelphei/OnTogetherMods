@@ -1,3 +1,7 @@
+## 0.2.1
+
+- If the mod is taken out in the middle of a game, it stops listening for notes right away, not only when the game closes. And if Buddy Up is started again, Pass Notes still knows who your buddies are. Nothing changes in normal play. Works with 0.1.0 and 0.2.0. Taking it out and starting it again was tried in the game and works. The part about buddies was only checked outside it.
+
 ## 0.2.0
 
 - Block a player: click **block** after their name in the People list, or at the top of your notes with them, then click again. Their notes stop reaching you, in this session and every later one, until you unblock them. They aren't told. The list is kept in `PassNotes.json`.
