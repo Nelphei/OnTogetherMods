@@ -1,3 +1,7 @@
+## 0.3.8
+
+- If the mod is taken out in the middle of a game, the others in your group are told that your sync is off. Nothing changes in normal play. Tried in the game with a friend and works.
+
 ## 0.3.7
 
 - The gear button at the end of the icon row can hide until you need it. Right-click the gear to arrange the icons and tick **Hide the gear until the mouse is near**: the gear fades out, and comes back when the mouse is near the icon row or the corner of the screen. Its place stays empty, so the icons never move. Tried in the game and works.
