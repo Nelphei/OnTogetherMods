@@ -13,7 +13,7 @@ namespace BubbleShell
     {
         public const string PluginGuid = "nelphei.ontogether.bubbleshell";
         public const string PluginName = "Bubble Shell";
-        public const string PluginVersion = "0.2.0";
+        public const string PluginVersion = "0.2.1";
 
         internal static ManualLogSource Log;
         internal static Settings Settings;

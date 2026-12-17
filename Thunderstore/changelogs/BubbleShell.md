@@ -1,3 +1,7 @@
+## 0.2.1
+
+- When one of the other mods in this set is started again in the middle of a game, its commands in the console go to the new copy, and so do the checks `tp` makes with Buddy Up and Desk Swarm. Nothing changes in normal play. Tried in the game and works.
+
 ## 0.2.0
 
 - Debug tools. They only look: nothing is sent or changed, and only you see them.
