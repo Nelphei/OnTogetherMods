@@ -1,3 +1,7 @@
+## 0.2.7
+
+- If Emote Sync is started again in the middle of a game, your desk still snaps after joining a friend's activity with it. Nothing changes in normal play. Checked outside the game, but not tried in it yet.
+
 ## 0.2.6
 
 - The gear button at the end of the icon row can hide until you need it. Right-click the gear to arrange the icons and tick **Hide the gear until the mouse is near**: the gear fades out, and comes back when the mouse is near the icon row or the corner of the screen. Its place stays empty, so the icons never move. Tried in the game and works.
