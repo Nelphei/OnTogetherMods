@@ -20,34 +20,36 @@ namespace LiveSwap
     {
         private const string OurMods = "nelphei.ontogether.";
 
-        // The mods that clean up after themselves well enough to be swapped, and what ends when they
-        // are, if anything that matters does. Left out, so they wait for a restart: Outfit Slots (it has
+        // The mods that clean up after themselves well enough to be swapped: the last version that came
+        // out before they did (null for a mod that always has), and what ends when they're swapped, if
+        // anything that matters does. Left out, so they wait for a restart: Outfit Slots (it has
         // to be there when the game loads your outfits) and Network Crash Fix (it changes how every
         // packet is read). Before a mod goes on this list, its OnDestroy has to undo everything but its
         // patches, and each Steam callback it makes needs a Dispose.
-        private static readonly Dictionary<string, string> Swappable = new Dictionary<string, string>
+        private static readonly Dictionary<string, (string LastWithout, string Ends)> Swappable =
+            new Dictionary<string, (string, string)>
         {
-            { "nelphei.ontogether.bubbleshell", "Clears the console and its list of errors." },
-            { "nelphei.ontogether.buddyup", "You stop being buddies (and riding or walking)." },
-            { "nelphei.ontogether.carddesigner", null },
-            { "nelphei.ontogether.cardtable", "You leave your Go Fish table." },
-            { "nelphei.ontogether.chatrange", null },
-            { "nelphei.ontogether.desksnap", "If you're sitting, it works again from your next sit." },
-            { "nelphei.ontogether.deskswarm", "You stop flying and leave your swarm." },
-            { "nelphei.ontogether.doomtogether", "Ends a running DOOM game. Save it first." },
-            { "nelphei.ontogether.emotesync", "Sync turns off." },
-            { "nelphei.ontogether.focusanywhere", null },
-            { "nelphei.ontogether.kittytarot", null },
-            { "nelphei.ontogether.namedesigner", null },
-            { "nelphei.ontogether.passnotes", "Forgets this session's notes." },
-            { "nelphei.ontogether.photomode", "Photo mode turns off." },
-            { "nelphei.ontogether.quickhide", null },
-            { "nelphei.ontogether.roomhop", null },
-            { "nelphei.ontogether.sessionmanager", "Forgets who was here and left." },
-            { "nelphei.ontogether.soapbox", "A running cart starts over." },
-            { "nelphei.ontogether.songplayer", "A playing song stops." },
-            { "nelphei.ontogether.teleportspots", null },
-            { "nelphei.ontogether.traceoverlay", null },
+            { "nelphei.ontogether.bubbleshell", ("0.2.0", "Clears the console and its list of errors.") },
+            { "nelphei.ontogether.buddyup", ("0.2.2", "You stop being buddies (and riding or walking).") },
+            { "nelphei.ontogether.carddesigner", ("0.1.3", null) },
+            { "nelphei.ontogether.cardtable", ("0.2.1", "You leave your Go Fish table.") },
+            { "nelphei.ontogether.chatrange", ("0.2.6", null) },
+            { "nelphei.ontogether.desksnap", ("0.2.6", "If you're sitting, it works again from your next sit.") },
+            { "nelphei.ontogether.deskswarm", ("0.3.4", "You stop flying and leave your swarm.") },
+            { "nelphei.ontogether.doomtogether", ("0.1.2", "Ends a running DOOM game. Save it first.") },
+            { "nelphei.ontogether.emotesync", ("0.3.7", "Sync turns off.") },
+            { "nelphei.ontogether.focusanywhere", ("0.6.2", null) },
+            { "nelphei.ontogether.kittytarot", ("0.3.1", null) },
+            { "nelphei.ontogether.namedesigner", ("0.3.1", null) },
+            { "nelphei.ontogether.passnotes", ("0.2.0", "Forgets this session's notes.") },
+            { "nelphei.ontogether.photomode", ("0.4.6", "Photo mode turns off.") },
+            { "nelphei.ontogether.quickhide", ("0.1.2", null) },
+            { "nelphei.ontogether.roomhop", ("0.1.2", null) },
+            { "nelphei.ontogether.sessionmanager", ("0.1.4", "Forgets who was here and left.") },
+            { "nelphei.ontogether.soapbox", ("0.1.2", "A running cart starts over.") },
+            { "nelphei.ontogether.songplayer", ("0.2.6", "A playing song stops.") },
+            { "nelphei.ontogether.teleportspots", ("0.2.6", null) },
+            { "nelphei.ontogether.traceoverlay", ("0.2.5", null) },
         };
 
         private const float LookEvery = 1f;
@@ -105,7 +107,8 @@ namespace LiveSwap
                 string guid = info.Metadata.GUID;
                 if (guid.StartsWith(OurMods, StringComparison.Ordinal) && !string.IsNullOrEmpty(info.Location))
                 {
-                    _mods.Add(new WatchedMod(info, Swappable.TryGetValue(guid, out string ends), ends));
+                    bool swappable = Swappable.TryGetValue(guid, out (string LastWithout, string Ends) known);
+                    _mods.Add(new WatchedMod(info, swappable, known.LastWithout, known.Ends));
                 }
             }
         }
@@ -311,18 +314,30 @@ namespace LiveSwap
             {
                 lines.Add(("Swapped in: " + string.Join(", ", swapped), _swappedStyle));
             }
-            List<string> restart = _mods.Where(m => m.WaitsForRestart).Select(m => m.Name).ToList();
+            List<string> restart = _mods.Where(m => m.WaitsForRestart && !m.TooOld).Select(m => m.Name).ToList();
             if (restart.Count > 0)
             {
                 lines.Add(("New after a restart: " + string.Join(", ", restart), _detailStyle));
             }
+            List<string> tooOld = _mods.Where(m => m.WaitsForRestart && m.TooOld).Select(m => $"{m.Name} {m.Version}").ToList();
+            if (tooOld.Count > 0)
+            {
+                lines.Add(("Restart the game for these, the running version is too old to swap: " + string.Join(", ", tooOld), _detailStyle));
+            }
             if (rows == 0)
             {
                 int watched = _mods.Count(m => m.CanSwap);
-                lines.Add((watched == 0 ? "No mod that can be swapped is running." : $"No new builds. Watching {watched} mods.", _detailStyle));
+                lines.Add((watched == 0 ? "No mod that can be swapped is running." : $"Nothing to swap in. Watching {Mods(watched)}.", _detailStyle));
+                int old = _mods.Count(m => m.TooOld && !m.WaitsForRestart);
+                if (old > 0)
+                {
+                    lines.Add(($"{Mods(old)} can be swapped after the next update.", _detailStyle));
+                }
             }
             return lines;
         }
+
+        private static string Mods(int count) => count == 1 ? "1 mod" : $"{count} mods";
 
         private void MakeStyles()
         {
