@@ -21,8 +21,8 @@ namespace LiveSwap
         private const string OurMods = "nelphei.ontogether.";
 
         // The mods that clean up after themselves well enough to be swapped: the last version that came
-        // out before they did (null for a mod that always has), and what ends when they're swapped, if
-        // anything that matters does. Left out, so they wait for a restart: Outfit Slots (it has
+        // out before they did, or before that was checked (null for a mod that always has), and what ends
+        // when they're swapped, if anything that matters does. Left out, so they wait for a restart: Outfit Slots (it has
         // to be there when the game loads your outfits) and Network Crash Fix (it changes how every
         // packet is read). Before a mod goes on this list, its OnDestroy has to undo everything but its
         // patches, and each Steam callback it makes needs a Dispose.
@@ -33,22 +33,22 @@ namespace LiveSwap
             { "nelphei.ontogether.buddyup", ("0.2.2", "You stop being buddies (and riding or walking).") },
             { "nelphei.ontogether.carddesigner", ("0.1.3", null) },
             { "nelphei.ontogether.cardtable", ("0.2.1", "You leave your Go Fish table.") },
-            { "nelphei.ontogether.chatrange", ("0.2.6", null) },
+            { "nelphei.ontogether.chatrange", ("0.2.5", null) },
             { "nelphei.ontogether.desksnap", ("0.2.6", "If you're sitting, it works again from your next sit.") },
             { "nelphei.ontogether.deskswarm", ("0.3.4", "You stop flying and leave your swarm.") },
-            { "nelphei.ontogether.doomtogether", ("0.1.2", "Ends a running DOOM game. Save it first.") },
+            { "nelphei.ontogether.doomtogether", ("0.1.1", "Ends a running DOOM game. Save it first.") },
             { "nelphei.ontogether.emotesync", ("0.3.7", "Sync turns off.") },
             { "nelphei.ontogether.focusanywhere", ("0.6.2", null) },
-            { "nelphei.ontogether.kittytarot", ("0.3.1", null) },
+            { "nelphei.ontogether.kittytarot", ("0.3.0", null) },
             { "nelphei.ontogether.namedesigner", ("0.3.1", null) },
             { "nelphei.ontogether.passnotes", ("0.2.0", "Forgets this session's notes.") },
-            { "nelphei.ontogether.photomode", ("0.4.6", "Photo mode turns off.") },
-            { "nelphei.ontogether.quickhide", ("0.1.2", null) },
+            { "nelphei.ontogether.photomode", ("0.4.5", "Photo mode turns off.") },
+            { "nelphei.ontogether.quickhide", ("0.1.1", null) },
             { "nelphei.ontogether.roomhop", ("0.1.2", null) },
-            { "nelphei.ontogether.sessionmanager", ("0.1.4", "Forgets who was here and left.") },
-            { "nelphei.ontogether.soapbox", ("0.1.2", "A running cart starts over.") },
+            { "nelphei.ontogether.sessionmanager", ("0.1.3", "Forgets who was here and left.") },
+            { "nelphei.ontogether.soapbox", ("0.1.1", "A running cart starts over.") },
             { "nelphei.ontogether.songplayer", ("0.2.6", "A playing song stops.") },
-            { "nelphei.ontogether.teleportspots", ("0.2.6", null) },
+            { "nelphei.ontogether.teleportspots", ("0.2.5", null) },
             { "nelphei.ontogether.traceoverlay", ("0.2.5", null) },
         };
 
