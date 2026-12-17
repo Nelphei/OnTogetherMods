@@ -1,3 +1,7 @@
+## 0.2.2
+
+- If the mod is taken out in the middle of a game, it stops listening for Go Fish messages right away, not only when the game closes. Nothing changes in normal play. Tried in the game with a friend and works.
+
 ## 0.2.1
 
 - The gear button at the end of the icon row can hide until you need it. Right-click the gear to arrange the icons and tick **Hide the gear until the mouse is near**: the gear fades out, and comes back when the mouse is near the icon row or the corner of the screen. Its place stays empty, so the icons never move. Tried in the game and works.
