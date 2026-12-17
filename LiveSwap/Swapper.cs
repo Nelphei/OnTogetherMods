@@ -49,7 +49,7 @@ namespace LiveSwap
             catch (Exception e)
             {
                 Plugin.Log.LogError($"{change}: couldn't load the new build, so the old one stays: {e}");
-                mod.Refused("The new build can't be loaded, so the old one stays: " + e.Message);
+                mod.Refused("The new version can't be loaded, so the old one stays: " + e.Message);
                 mod.Swapping = false;
                 yield break;
             }
@@ -83,7 +83,7 @@ namespace LiveSwap
             mod.Swapping = false;
             if (error != null)
             {
-                mod.Problem = "The new build had an error while starting: " + error;
+                mod.Problem = "The new version had an error while starting: " + error;
                 Plugin.Log.LogError($"{change}: error while starting: {error}");
                 yield break;
             }

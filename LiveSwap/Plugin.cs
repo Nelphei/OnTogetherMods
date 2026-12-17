@@ -8,8 +8,9 @@ using UnityEngine;
 
 namespace LiveSwap
 {
-    // Swaps a new build of one of our mods in while the game runs. For us while making mods, not for
-    // players: it only looks at files that something else put in the plugins folder.
+    // Swaps a new version of one of our mods in while the game runs, so updating one doesn't mean
+    // leaving your session. It never downloads anything: it only looks at files that something else
+    // (a mod manager, an unzip, a deploy) put in the plugins folder.
     [BepInPlugin(PluginGuid, PluginName, PluginVersion)]
     public class Plugin : BaseUnityPlugin
     {

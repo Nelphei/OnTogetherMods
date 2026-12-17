@@ -106,12 +106,13 @@ The mods haven't been tested on a Mac yet. Mac keyboards use the F keys for brig
 | [Kitty Tarot](#kitty-tarot) | 0.3.1 | Click the moon cat icon | Tarot readings in a window with a deck of pastel cat cards: shuffle, wash and cut the deck, deal or pick your cards and turn them over | Only you |
 | [Room Hop](#room-hop) | 0.1.3 | Click the bunny icon | See the session list and your friends' sessions without leaving yours, hop straight to another one, follow a friend who hops, and keep favourite hosts | Only you |
 | [Pass Notes](#pass-notes) | 0.2.1, pre-release | Click the folded note icon | Private notes between you and one other player, sent straight to them through Steam and not through the game's chat | You and the player you write to |
+| [Live Swap](#live-swap) | 0.1.0, pre-release | Opens by itself when an update arrives, or click the two arrows icon | Install updates to these mods while you play: the new version takes over without restarting the game or leaving your session | Only you |
 
 Every key can be changed in the mod's settings file (see [Settings](#settings)). The game itself uses no F keys. You don't need to remember them: every mod except Network Crash Fix also has an icon in the bottom-right corner of the screen (see [The icon row](#the-icon-row)).
 
 ### The icon row
 
-Each mod you've installed puts a small pixel-art icon in a row in the bottom-right corner: a camera for Photo Mode, two cheering friends for Emote Sync, a map pin for Teleport Spots, a palette for Name Designer, an ID card and pencil for Card Designer, a shirt for Outfit Slots, a desk for Desk Snap, someone sitting on a cloud for Focus Anywhere, music notes for Song Player, a picture for Trace Overlay, a speech bubble for Chat Range, a crossed-out eye for Quick Hide, a desk with rotors for Desk Swarm, a crown for Session Manager, a horned demon for Doom Together, two playing cards for Card Table, someone riding on a friend's head for Buddy Up, a shimmering soap bubble with a `>_` prompt for Bubble Shell, a pink handheld with bubbles rising off it for Soap Box, a purple cat face with a crescent moon for Kitty Tarot, a white bunny mid-hop for Room Hop and a folded note sealed with a heart for Pass Notes. Network Crash Fix has no icon, since it's always on.
+Each mod you've installed puts a small pixel-art icon in a row in the bottom-right corner: a camera for Photo Mode, two cheering friends for Emote Sync, a map pin for Teleport Spots, a palette for Name Designer, an ID card and pencil for Card Designer, a shirt for Outfit Slots, a desk for Desk Snap, someone sitting on a cloud for Focus Anywhere, music notes for Song Player, a picture for Trace Overlay, a speech bubble for Chat Range, a crossed-out eye for Quick Hide, a desk with rotors for Desk Swarm, a crown for Session Manager, a horned demon for Doom Together, two playing cards for Card Table, someone riding on a friend's head for Buddy Up, a shimmering soap bubble with a `>_` prompt for Bubble Shell, a pink handheld with bubbles rising off it for Soap Box, a purple cat face with a crescent moon for Kitty Tarot, a white bunny mid-hop for Room Hop, a folded note sealed with a heart for Pass Notes and a green arrow and a blue one passing each other for Live Swap. Network Crash Fix has no icon, since it's always on.
 
 - **Click** an icon to do what the mod's key does: open its window, start Photo Mode, or switch the mod on or off.
 - **Hover** over one to see its name, its key, and whether it's on.
@@ -155,6 +156,7 @@ The game has an eye button that hides its UI (top-right in the Normal window mod
 | Kitty Tarot 0.3.1 | Works. Outside the game, shuffling, washing, cutting, dealing, picking and saving were checked over thousands of random rounds (every card always there exactly once), and every card was drawn to a picture to check the art |
 | Room Hop 0.1.3 | Works. The `rooms`, `hop`, `back` and `follow` commands for Bubble Shell haven't been tried yet |
 | Pass Notes 0.2.1 | **Pre-release.** Passing notes was tried in the game and works. The chat-style notes box shows in the game, but dragging it, the Notes tab in the chat box and the note button in mini mode haven't been confirmed yet, and 0.2.0's blocking, **Who can pass you notes**, pink edge on the typing box and **do not disturb** haven't been tried yet. Outside the game, the note format and the rules were checked with pretend players in a pretend session: finding who has the mod, notes arriving once and in order, "Not delivered", muted players, blocking, the three **Who can pass you notes** choices, people leaving and coming back, floods and junk packets |
+| Live Swap 0.1.0 | **Pre-release.** Swapping works in the game: all 21 mods it can swap were swapped in one go, Desk Swarm while flying, Focus Anywhere with the desk hidden, and Buddy Up, Emote Sync, Desk Swarm and Card Table while using them with a friend. Updating a mod through r2modman while the game runs hasn't been tried yet (r2modman's way of replacing files was checked outside the game), and neither has a Mac. Outside the game, each mod was loaded, swapped three times and checked for leftovers in the game's own runtime |
 
 The icon row's tray and arranging the row work, in every mod's newest version, and so does hiding the gear until the mouse is near (one mod that has it is enough for the whole row).
 
@@ -550,6 +552,20 @@ How private is it? The notes travel on Steam's newer messaging system. Valve rel
 
 You and the player you write to both need the mod. In the settings file, `NotesFrom` is who can pass you notes (`Anyone`, `FriendsAndBuddies` or `Nobody`, the same choice as in the People list), `Layout` picks where the notes show: `Separate` (their own box), `Stacked` (the Notes tab in the chat box) or `Window` (the plain mod window from before, which also takes over by itself if a game update changes the chat box). `BoxX` and `BoxY` are where you dragged the box (-1 puts it back beside the chat box), `AlertWhenHidden` keeps the note button in view in mini mode with the UI hidden completely while a note is unread (off is **do not disturb**, the same choice as in the People list), `ShowNotice` is the Window layout's "Note from ..." message, and `WindowKey` sets a key to show and hide the notes (there's none by default, since other mods use every F key).
 
+### Live Swap
+
+> **Pre-release:** swapping works in the game, also while flying your desk and while using Buddy Up, Emote Sync, Desk Swarm and Card Table with a friend. Updating a mod through r2modman while the game runs hasn't been tried yet: r2modman's way of replacing files was only checked outside the game. Not tried on a Mac.
+
+Install updates to the other mods in this set while you play. Normally a mod's new version only starts when you restart the game, which means leaving your session. With Live Swap it takes over on the spot.
+
+- **Update the usual way:** update the mods in your mod manager while the game runs, or unzip a new version over the old one. Live Swap never downloads anything: it only notices when one of these mods' files in the plugins folder changes. A file that's still being copied is left until it's finished, and a broken one is refused, with the old version still running.
+- **Swap in:** a small window opens at the top of the screen, with a row for each mod that has a new version and a **Swap in** button. Click it and the old version is taken out and the new one starts. **Swap all in** does all of them, one after the other. If that mod's window was open, it opens again.
+- **What a swap ends:** the old version tidies up as if you'd left the session, and each row says what that ends: flying your desk, being buddies, your Go Fish table, emote sync, a song that's playing, a DOOM game (save first). Your settings and what the mods keep in their files stay, and you can start again straight away.
+- **Which mods:** every mod in this set except Outfit Slots (it has to be there when the game loads your outfits) and Network Crash Fix (it changes how every network packet is read). Their new versions start with the next restart, and the window lists them under **New after a restart**. Other people's mods aren't swapped, and a mod you install for the first time also starts with the next restart.
+- **Older versions:** a mod's version from before it learned to tidy up after itself can't be swapped out, so the window says to restart for it. The newest version of every mod can be swapped.
+
+Only you need the mod. In the settings file, `OpenOnNewBuild` off keeps the window closed when an update arrives (the icon gets a green dot instead).
+
 ## Settings
 
 After the first launch, each mod has a settings file in `BepInEx\config`, named `nelphei.ontogether.<mod>.cfg` (for example `nelphei.ontogether.photomode.cfg`). Open it in a text editor to change keys, folders and other options. Each setting has a comment explaining it. Restart the game after editing.
@@ -573,11 +589,13 @@ Each mod's DLL ends up in its own `bin\` folder. The build expects the game in t
 dotnet build -p:GameDir="D:\SteamLibrary\steamapps\common\On-Together\On-Together"
 ```
 
-To copy the mods straight into the game's `BepInEx\plugins` folder, close the game (it locks loaded DLLs) and run:
+To copy the mods straight into the game's `BepInEx\plugins` folder, run:
 
 ```
 dotnet build -p:DeployToGame=true
 ```
+
+The game can stay open: it holds on to the mods it loaded, so the old files are moved aside into `BepInEx\cache\replaced` first. With [Live Swap](#live-swap), click **Swap in** to start the new build at once; otherwise it starts with the game's next start.
 
 Add a project name to build or deploy just one mod, like `dotnet build PhotoMode -p:DeployToGame=true`.
 

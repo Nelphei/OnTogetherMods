@@ -185,7 +185,7 @@ namespace LiveSwap
                 bool ready = _mods.Any(m => m.Ready != null);
                 IconBar.State state = _open ? IconBar.State.Open : ready ? IconBar.State.On : IconBar.State.Plain;
                 if (IconBar.Draw("LiveSwap", IconBar.LiveSwapOrder, Icon.Pixels, state, Plugin.PluginName, KeyCode.None,
-                        ready ? "A new build is ready" : null) == IconBar.Click.Left)
+                        ready ? "A new version is ready" : null) == IconBar.Click.Left)
                 {
                     _iconClicked = true;   // acted on in Update
                 }

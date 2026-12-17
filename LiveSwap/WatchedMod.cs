@@ -141,7 +141,7 @@ namespace LiveSwap
             {
                 Exception e = done.Exception.GetBaseException();
                 // A DLL that's cut short gives an error without a message.
-                Problem = "The new build can't be used: " + (string.IsNullOrEmpty(e.Message) ? "the file is broken." : e.Message);
+                Problem = "The new version can't be used: " + (string.IsNullOrEmpty(e.Message) ? "the file is broken." : e.Message);
                 Plugin.Log.LogError($"{Name}: the new build can't be used: {e}");
                 return false;
             }
