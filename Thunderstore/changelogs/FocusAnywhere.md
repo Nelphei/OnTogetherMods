@@ -1,3 +1,7 @@
+## 0.6.3
+
+- If the mod is taken out in the middle of a game, it tidies up first. The focus menu goes back to the game's own activities and buttons, and the objects you hid show again. Nothing changes in normal play. Tried in the game and works.
+
 ## 0.6.2
 
 - The gear button at the end of the icon row can hide until you need it. Right-click the gear to arrange the icons and tick **Hide the gear until the mouse is near**: the gear fades out, and comes back when the mouse is near the icon row or the corner of the screen. Its place stays empty, so the icons never move. Tried in the game and works.
