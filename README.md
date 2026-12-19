@@ -55,13 +55,16 @@ Before it installs anything, it looks inside each mod's code, without running it
 | `Add-Mod <link> -LookOnly` | Looks inside a mod and installs nothing |
 | `Add-Mod -List` | Shows the mods in the game |
 | `Add-Mod -Update` | Gets the newest version of every Thunderstore mod in the game |
+| `Add-Mod -UpdateAll` | The same, plus the mods you put in by hand or unzipped from a download, each updated in the folder it's in |
 | `Add-Mod -Remove SoapieScripts-Photo_Mode` | Takes a mod out (its settings are kept) |
+
+To update every mod in the game at once, download [Update-Mods.cmd](Installer/Update-Mods.cmd) and double-click it (it runs `Add-Mod -UpdateAll`). Mods that Thunderstore doesn't have stay as they are.
 
 Mods installed this way load when you start the game from Steam as usual. They're separate from an r2modman profile, which only loads through r2modman's **Start modded**, so pick one way or the other. Close the game before updating or removing a mod.
 
 ### Windows or Mac, one mod at a time
 
-Download a mod's zip from the [Releases](https://github.com/Nelphei/OnTogetherMods/releases) page. There's one release per mod, always its newest version, and the ones that haven't been tried in the game yet are marked **Pre-release**. Each mod is a single DLL, and the same download works on Windows and Mac. To update a mod, unzip the new version over the old one.
+Download a mod's zip from the [Releases](https://github.com/Nelphei/OnTogetherMods/releases) page. There's one release per mod, always its newest version, and the ones that haven't been tried in the game yet are marked **Pre-release**. Each mod is a single DLL, and the same download works on Windows and Mac. To update a mod, unzip the new version over the old one. On Windows, [Update-Mods.cmd](Installer/Update-Mods.cmd) updates every mod in the game at once from Thunderstore.
 
 #### Windows
 

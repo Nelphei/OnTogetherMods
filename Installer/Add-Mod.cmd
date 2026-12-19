@@ -1,7 +1,7 @@
 @echo off
 rem Installs On-Together mods from Thunderstore links, straight into the game folder (no mod manager).
 rem   Add-Mod https://thunderstore.io/c/on-together/p/Awe/Dawn/
-rem   Add-Mod -List      Add-Mod -Update      Add-Mod -Remove Awe-Dawn      Add-Mod Awe-Dawn -LookOnly
+rem   Add-Mod -List      Add-Mod -Update      Add-Mod -UpdateAll      Add-Mod -Remove Awe-Dawn      Add-Mod Awe-Dawn -LookOnly
 rem Double-click it to be asked for the links.
 rem Uses Add-Mod.ps1 from this folder, or the newest one from GitHub if it isn't here.
 setlocal

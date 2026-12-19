@@ -23,8 +23,10 @@
         Add-Mod Awe-Dawn -LookOnly      look inside, install nothing
         Add-Mod -List                   what's in the game
         Add-Mod -Update                 newest version of every Thunderstore mod in the game
+        Add-Mod -UpdateAll              the same, and mods put in by hand too, where they are
         Add-Mod -Remove Awe-Dawn        take a mod out (its settings are kept)
-    Double-clicking Add-Mod.cmd asks for the links instead.
+    Double-clicking Add-Mod.cmd asks for the links instead. Double-clicking Update-Mods.cmd
+    runs Add-Mod -UpdateAll.
 
     A mod can be named by:
       - its Thunderstore page       https://thunderstore.io/c/on-together/p/Awe/Dawn/
@@ -33,7 +35,9 @@
       - Team-Mod or Team-Mod-1.2.3  Awe-Dawn
 
     -List, -Update and -Remove only deal with mods that came from Thunderstore (a Team-Mod
-    folder with the mod's manifest.json in it). Mods put in the game another way are left alone.
+    folder with the mod's manifest.json in it). Mods put in the game another way are left alone,
+    except by -UpdateAll: it finds each one's plugin on Thunderstore (by name, then by the plugin's
+    id inside the DLL) and puts the newer version where the old one is, in the same folder.
 
 .PARAMETER Mods
     The links (or Team-Mod names) of the mods to install, or with -Remove, to take out.
@@ -41,6 +45,10 @@
     Show the mods in the game.
 .PARAMETER Update
     Install the newest version of every Thunderstore mod in the game.
+.PARAMETER UpdateAll
+    Like -Update, and also update the mods put in the game another way (by hand, unzipped from
+    a download, or by a build), each in the folder it's in. A mod that Thunderstore doesn't have,
+    or has only an older version of, is left as it is.
 .PARAMETER Remove
     Take the named mods out of the game. With -Force, also one that another mod needs.
 .PARAMETER LookOnly
@@ -58,6 +66,7 @@ param(
     [string[]]$Mods = @(),
     [switch]$List,
     [switch]$Update,
+    [switch]$UpdateAll,
     [switch]$Remove,
     [switch]$LookOnly,
     [switch]$Yes,
@@ -75,6 +84,8 @@ $LoaderName = 'BepInEx-BepInExPack'
 $LoaderRoot = 'BepInExPack'                  # the folder in BepInExPack's zip that goes in the game folder
 $LoaderFile = 'BepInEx\core\BepInEx.dll'     # there = the game has BepInEx
 $Code       = 0                              # what the script ends with: 0 = fine
+$InPlace    = @{}                            # -UpdateAll: Team-Mod in small letters -> the mod put in by hand (Find-HandPut)
+$Downloaded = @{}                            # Team-Mod-version -> its unzipped folder, so nothing is downloaded twice
 
 # Where On-Together's install rules (Thunderstore's ecosystem schema, which r2modman follows)
 # put a package's files. All but config get a subfolder per package.
@@ -212,6 +223,7 @@ function Test-GameRunning {
 
 function Test-Installed([string]$Name) {
     if ($Name -eq $LoaderName) { return (Test-Path -LiteralPath (Join-Path $GameDir $LoaderFile)) }
+    if ($InPlace.ContainsKey($Name.ToLowerInvariant())) { return $true }
     foreach ($key in $Routes.Keys) {
         if ($key -eq 'config') { continue }
         if (Test-Path -LiteralPath (Join-Path $GameDir (Join-Path $Routes[$key] $Name))) { return $true }
@@ -220,7 +232,10 @@ function Test-Installed([string]$Name) {
 }
 
 # From the manifest.json every Thunderstore package carries, which lands in the plugins folder.
+# A mod put in by hand: its plugin's own version.
 function Get-InstalledVersion([string]$Name) {
+    $hand = $InPlace[$Name.ToLowerInvariant()]
+    if ($hand) { return $hand.Version }
     $manifest = Join-Path $GameDir (Join-Path $Routes.plugins (Join-Path $Name 'manifest.json'))
     if (-not (Test-Path -LiteralPath $manifest)) { return $null }
     try { return [string]([IO.File]::ReadAllText($manifest) | ConvertFrom-Json).version_number }
@@ -229,8 +244,14 @@ function Get-InstalledVersion([string]$Name) {
 
 function Test-Older([string]$Have, [string]$Need) {
     if (-not $Need) { return $false }
-    try { return ([version]$Have -lt [version]$Need) }
+    try { return ((Get-FullVersion $Have) -lt (Get-FullVersion $Need)) }
     catch { return ($Have -ne $Need) }
+}
+
+# 1.2 and 1.2.0.0 are the same version ([version] alone puts 1.2 first).
+function Get-FullVersion([string]$Text) {
+    $v = [version]$Text
+    return New-Object Version $v.Major, $v.Minor, ([Math]::Max($v.Build, 0)), ([Math]::Max($v.Revision, 0))
 }
 
 # The mods that came from Thunderstore: a Team-Mod folder in plugins holding that mod's
@@ -261,34 +282,39 @@ function Get-InstalledMods {
 
 function Get-Unzipped($Item, [string]$Temp) {
     $name = $Item.Package.full_name
-    $zip = Join-Path $Temp "$name.zip"
-    $folder = Join-Path $Temp $name
+    $key = "$name-$($Item.Version.version_number)"
+    if ($Downloaded.ContainsKey($key)) { return $Downloaded[$key] }
+    New-Item -ItemType Directory -Force -Path $Temp | Out-Null
+    $zip = Join-Path $Temp "$key.zip"
+    $folder = Join-Path $Temp $key
     Get-File $Item.Version.download_url $zip
     [IO.Compression.ZipFile]::ExtractToDirectory($zip, $folder)
     if (-not (Test-Path -LiteralPath (Join-Path $folder 'manifest.json'))) {
         throw "The download of $name has no manifest.json, so it isn't a Thunderstore mod."
     }
+    $Downloaded[$key] = $folder
     return $folder
 }
 
 # Puts a package's files where r2modman would: a known folder (plugins, config...) goes to its
 # route, loose files go to plugins (.mm.dll to monomod), and other folders are looked inside.
-# Settings files that are already in BepInEx\config are kept.
-function Install-ByRules([string]$From, [string]$Name) {
+# Settings files that are already in BepInEx\config are kept. $Root is the game folder, or a
+# folder to lay the package out in first (Read-Staged).
+function Install-ByRules([string]$From, [string]$Name, [string]$Root = $GameDir) {
     foreach ($item in Get-ChildItem -LiteralPath $From -Force) {
         if ($item.PSIsContainer) {
             $key = $item.Name.ToLowerInvariant()
             if ($Routes.Contains($key)) {
-                $to = Join-Path $GameDir $Routes[$key]
+                $to = Join-Path $Root $Routes[$key]
                 if ($key -ne 'config') { $to = Join-Path $to $Name }
                 Copy-Tree $item.FullName $to ($key -eq 'config')
             } else {
-                Install-ByRules $item.FullName $Name
+                Install-ByRules $item.FullName $Name $Root
             }
         } else {
             $route = $Routes.plugins
             if ($item.Name -like '*.mm.dll') { $route = $Routes.monomod }
-            $to = Join-Path $GameDir (Join-Path $route $Name)
+            $to = Join-Path $Root (Join-Path $route $Name)
             New-Item -ItemType Directory -Force -Path $to | Out-Null
             Copy-Item -LiteralPath $item.FullName -Destination (Join-Path $to $item.Name) -Force
         }
@@ -316,6 +342,7 @@ function Install-Package($Item) {
         }
         return
     }
+    if ($Item.Place) { Install-InPlace $Item; return }
 
     Remove-Package $name
     Install-ByRules $Item.Unzipped $name
@@ -504,6 +531,181 @@ function Show-Look($Item, $Cecil) {
     return $flagged
 }
 
+# ---------- Mods put in the game another way (-UpdateAll) ----------
+
+# The BepInEx plugins in a DLL: id, name and version, from its [BepInPlugin] lines. Nothing in
+# it is run. A DLL that isn't a plugin (a library a mod brings along) has none.
+function Get-PluginInfo([string]$Path, $Cecil) {
+    $found = @()
+    $module = $null
+    try {
+        $reader = $Cecil.GetType('Mono.Cecil.ModuleDefinition')
+        $module = $reader::ReadModule([IO.MemoryStream]::new([IO.File]::ReadAllBytes($Path)))
+        foreach ($type in $module.Types) {
+            foreach ($attribute in $type.CustomAttributes) {
+                if ($attribute.AttributeType.FullName -ne 'BepInEx.BepInPlugin' -or $attribute.ConstructorArguments.Count -lt 3) { continue }
+                $found += [pscustomobject]@{
+                    Guid    = [string]$attribute.ConstructorArguments[0].Value
+                    Name    = [string]$attribute.ConstructorArguments[1].Value
+                    Version = [string]$attribute.ConstructorArguments[2].Value
+                }
+            }
+        }
+    } catch {
+    } finally {
+        if ($module) { try { $module.Dispose() } catch { } }
+    }
+    return ,$found
+}
+
+# The DLL under a folder that holds the plugin with this id, or nothing.
+function Find-PluginDll([string]$Folder, [string]$Guid, $Cecil) {
+    if (-not (Test-Path -LiteralPath $Folder)) { return $null }
+    foreach ($dll in Get-ChildItem -LiteralPath $Folder -Recurse -File | Where-Object { $_.Extension -ieq '.dll' }) {
+        foreach ($plugin in (Get-PluginInfo $dll.FullName $Cecil)) {
+            if ($plugin.Guid -eq $Guid) { return $dll }
+        }
+    }
+    return $null
+}
+
+# A name as Thunderstore might spell it: Bubble_Shell, BubbleShell and "Bubble Shell" are one.
+function Get-Key([string]$Text) { return ("$Text".ToLowerInvariant() -replace '[^a-z0-9]', '') }
+
+# Finds each plugin in the plugins folder that isn't in a Thunderstore mod's folder (-Update's)
+# among On-Together's packages: by its name, its DLL's or its folders', and where more than one
+# package has that name, by the plugin id inside each package's DLL. Fills $InPlace.
+function Find-HandPut($Installed) {
+    $plugins = Join-Path $GameDir $Routes.plugins
+    if (-not (Test-Path -LiteralPath $plugins)) { return }
+    $theirs = @($Installed | ForEach-Object { (Join-Path $plugins $_.FullName) + '\' })
+    $dlls = @(Get-ChildItem -LiteralPath $plugins -Recurse -File | Where-Object {
+        $path = $_.FullName
+        $_.Extension -ieq '.dll' -and @($theirs | Where-Object { $path.StartsWith($_, [StringComparison]::OrdinalIgnoreCase) }).Count -eq 0
+    })
+    if ($dlls.Count -eq 0) { return }
+
+    $cecil = Get-Cecil @()
+    if (-not $cecil) {
+        Say 'The mods put in by hand stay as they are: BepInEx''s code reader (Mono.Cecil) wasn''t found, so they can''t be told apart.' Yellow
+        return
+    }
+
+    Say 'Finding the mods put in by hand on Thunderstore...'
+    $byKey = @{}
+    foreach ($package in @(Get-Json "https://thunderstore.io/c/$Community/api/v1/package/")) {
+        if (-not $package) { continue }
+        $key = Get-Key $package.name
+        if (-not $byKey.ContainsKey($key)) { $byKey[$key] = @() }
+        $byKey[$key] += $package
+    }
+
+    $missing = @()
+    foreach ($dll in $dlls) {
+        $relative = $dll.DirectoryName.Substring($plugins.Length).Trim('\')
+        $top = $relative.Split('\')[0]
+        foreach ($plugin in (Get-PluginInfo $dll.FullName $cecil)) {
+            $label = $plugin.Name
+            if (-not $label) { $label = $dll.BaseName }
+
+            $keys = @((Get-Key $plugin.Name), (Get-Key $dll.BaseName))
+            if ($relative) { $keys += (Get-Key (Split-Path $relative -Leaf)), (Get-Key $top) }
+            $candidates = @($keys | Where-Object { $_ -and $byKey.ContainsKey($_) } | Sort-Object -Unique | ForEach-Object { $byKey[$_] })
+
+            $match = $null
+            if ($candidates.Count -eq 1) { $match = $candidates[0] }
+            elseif ($candidates.Count -gt 1) {
+                # More than one mod by that name (Focus Anywhere): the one holding this plugin.
+                foreach ($candidate in $candidates) {
+                    $package = Get-Json "$Api/$($candidate.owner)/$($candidate.name)/"
+                    if (-not $package) { continue }
+                    $unzipped = Get-Unzipped ([pscustomobject]@{ Package = $package; Version = $package.latest }) $Temp
+                    if (Find-PluginDll $unzipped $plugin.Guid $cecil) { $match = $candidate; break }
+                }
+            }
+            if (-not $match) { $missing += $label; continue }
+
+            $key = $match.full_name.ToLowerInvariant()
+            $where = $dll.DirectoryName.Substring($GameDir.Length).TrimStart('\')
+            $other = @($Installed | Where-Object { $_.FullName -eq $match.full_name })
+            if ($other.Count -gt 0) {
+                Say "  Heads up: $label is in the game twice, in $where and in $(Join-Path $Routes.plugins $other[0].FullName). Delete one of them." Yellow
+                continue
+            }
+            if ($InPlace.ContainsKey($key)) {
+                # Another plugin of the same mod, or the same mod in a second folder.
+                if ($InPlace[$key].Top -ne $top) {
+                    Say "  Heads up: $label is in the game twice, in $($InPlace[$key].Where) and in $where. Only the first is updated; delete one of them." Yellow
+                }
+                continue
+            }
+            $InPlace[$key] = [pscustomobject]@{
+                FullName = $match.full_name
+                Folder   = $dll.DirectoryName       # where the new files go
+                Where    = $where                   # the same, for the screen
+                Top      = $top                     # its folder in plugins ('' = loose in plugins)
+                Dll      = $dll.FullName
+                Guid     = $plugin.Guid
+                Version  = $plugin.Version
+                From     = ''                       # set by Read-Staged
+                NewDll   = ''
+                Config   = ''
+            }
+        }
+    }
+    if ($missing.Count -gt 0) {
+        Say "  Not on Thunderstore, so they stay as they are: $(($missing | Sort-Object -Unique) -join ', ')"
+    }
+}
+
+# Lays a package out the usual way in a folder of its own, and finds the folder in it that holds
+# the plugin put in by hand: that folder's files are what goes where the old DLL is. Gives the
+# reason when the package can't be put in that way.
+function Read-Staged($Item, $Cecil) {
+    $place = $Item.Place
+    $name = $Item.Package.full_name
+    $stage = Join-Path $Temp "$name-laid-out"
+    Install-ByRules $Item.Unzipped $name $stage
+    foreach ($key in 'core', 'patchers', 'monomod') {
+        if (Test-Path -LiteralPath (Join-Path $stage $Routes[$key])) {
+            return "$(Show-Name $Item.Package) brings files for $($Routes[$key]) too, so it isn't updated in $($place.Where). Install it with: Add-Mod $name"
+        }
+    }
+    $dll = Find-PluginDll (Join-Path $stage (Join-Path $Routes.plugins $name)) $place.Guid $Cecil
+    if (-not $dll) {
+        return "$($place.Where) holds a different mod from Thunderstore's $name (its plugin $($place.Guid) isn't in that one), so it stays as it is."
+    }
+    $place.From = $dll.DirectoryName
+    $place.NewDll = $dll.Name
+    $place.Config = Join-Path $stage $Routes.config
+    return $null
+}
+
+# Puts a package laid out by Read-Staged where the mod put in by hand is: the files beside its
+# plugin DLL go beside the old one (Thunderstore's own manifest, icon, readme and changelog stay
+# out), and settings files go in BepInEx\config unless they're there already. An old DLL by
+# another name is deleted, so the mod doesn't load twice, and so is old debug info the new
+# version doesn't come with. Other files in the folder are kept.
+function Install-InPlace($Item) {
+    $place = $Item.Place
+    $theirs = 'manifest.json', 'icon.png', 'README.md', 'CHANGELOG.md'
+    foreach ($entry in Get-ChildItem -LiteralPath $place.From -Force) {
+        $target = Join-Path $place.Folder $entry.Name
+        if ($entry.PSIsContainer) { Copy-Tree $entry.FullName $target }
+        elseif ($theirs -notcontains $entry.Name) { Copy-Item -LiteralPath $entry.FullName -Destination $target -Force }
+    }
+    $old = Split-Path $place.Dll -Leaf
+    if ($old -ne $place.NewDll -and (Test-Path -LiteralPath $place.Dll)) { Remove-Item -LiteralPath $place.Dll -Force }
+    $base = [IO.Path]::GetFileNameWithoutExtension($old)
+    foreach ($debug in "$base.pdb", "$base.dll.mdb", "$base.mdb") {
+        $path = Join-Path $place.Folder $debug
+        if ((Test-Path -LiteralPath $path) -and -not (Test-Path -LiteralPath (Join-Path $place.From $debug))) {
+            Remove-Item -LiteralPath $path -Force
+        }
+    }
+    if (Test-Path -LiteralPath $place.Config) { Copy-Tree $place.Config (Join-Path $GameDir $Routes.config) $true }
+}
+
 # ---------- -List ----------
 
 function Show-List {
@@ -530,7 +732,7 @@ function Show-List {
         } | Sort-Object Name | ForEach-Object { $_.Name })
         if ($others.Count -gt 0) {
             Say ''
-            Say "Put there another way, by hand or by a build ($($others.Count)). This script leaves these alone:"
+            Say "Put there another way, by hand or by a build ($($others.Count)). Only -UpdateAll touches these (it updates them where they are):"
             Say "  $($others -join ', ')"
         }
     }
@@ -627,7 +829,7 @@ function Install-Mods([string[]]$Wanted, [bool]$FromGame) {
             $version = Get-Json "$Api/$($package.namespace)/$($package.name)/$($ref.Version)/"
             if (-not $version) { throw "$(Show-Name $package) has no version $($ref.Version) on Thunderstore." }
         }
-        $item = [pscustomobject]@{ Package = $package; Version = $version; Asked = $true; Needs = ''; Unzipped = ''; Had = $null; Skip = $false }
+        $item = [pscustomobject]@{ Package = $package; Version = $version; Asked = $true; Needs = ''; Unzipped = ''; Had = $null; Skip = $false; Dropped = $false; Place = $InPlace[$key] }
         $known[$key] = $item
         [void]$asked.Add($item)
     }
@@ -648,7 +850,7 @@ function Install-Mods([string[]]$Wanted, [bool]$FromGame) {
                     Say "  $(Show-Name $Item.Package) needs $($ref.Team)-$($ref.Name), which isn't on Thunderstore." Yellow
                     continue
                 }
-                $known[$needed] = [pscustomobject]@{ Package = $package; Version = $package.latest; Asked = $false; Needs = ''; Unzipped = ''; Had = $null; Skip = $false }
+                $known[$needed] = [pscustomobject]@{ Package = $package; Version = $package.latest; Asked = $false; Needs = ''; Unzipped = ''; Had = $null; Skip = $false; Dropped = $false; Place = $InPlace[$needed] }
             }
             $other = $known[$needed]
             if ($ref.Version -and (-not $other.Needs -or (Test-Older $other.Needs $ref.Version))) { $other.Needs = $ref.Version }
@@ -669,7 +871,8 @@ function Install-Mods([string[]]$Wanted, [bool]$FromGame) {
         $want = $item.Version.version_number
         $skip = $false
         if ($name -eq $LoaderName) { $skip = $there -and -not ($item.Asked -and $Force -and -not $LookOnly) }
-        elseif ($item.Asked -and $LookOnly) { $skip = $false }                              # asked to look: look, whatever is there
+        elseif ($item.Asked -and $LookOnly -and -not $FromGame) { $skip = $false }         # asked to look: look, whatever is there
+        elseif ($item.Asked -and $item.Place) { $skip = -not $Force -and -not (Test-Older $have $want) }   # put in by hand: a newer build stays too
         elseif ($item.Asked) { $skip = $there -and $have -eq $want -and -not $Force }
         else { $skip = $there -and (-not $have -or -not (Test-Older $have $item.Needs)) }   # a needed mod: any new enough version will do
 
@@ -692,13 +895,25 @@ function Install-Mods([string[]]$Wanted, [bool]$FromGame) {
         foreach ($item in $todo) { $item.Unzipped = Get-Unzipped $item $Temp }
     }
 
+    # ----- A mod put in by hand is only replaced by a package that has the same plugin -----
+
+    $cecil = $null
+    if ($todo.Count -gt 0) { $cecil = Get-Cecil $todo }
+    foreach ($item in @($todo)) {
+        if (-not $item.Place) { continue }
+        $problem = Read-Staged $item $cecil
+        if (-not $problem) { continue }
+        Say "  $problem" Yellow
+        $item.Dropped = $true
+        [void]$todo.Remove($item)
+    }
+
     # ----- A look inside before anything goes in the game -----
 
     $toLook = @($todo | Where-Object { $_.Package.full_name -ne $LoaderName })
     if ($toLook.Count -gt 0) {
         Say ''
         Say 'A quick look inside (what the code can reach; it can''t promise a mod is safe):'
-        $cecil = Get-Cecil $todo
         $flagged = $false
         foreach ($item in $toLook) { if (Show-Look $item $cecil) { $flagged = $true } }
 
@@ -727,13 +942,19 @@ function Install-Mods([string[]]$Wanted, [bool]$FromGame) {
     # ----- Install -----
 
     Say ''
+    $current = 'already there'
+    if ($FromGame) { $current = 'up to date' }
     foreach ($item in $plan) {
         $name = $item.Package.full_name
         $label = '  {0} {1}' -f (Show-Name $item.Package), $item.Version.version_number
+        if ($item.Dropped) { continue }
         if ($item.Skip) {
             if ($name -eq $LoaderName) { Say '  BepInEx  (already in the game)' }
-            elseif ($item.Had -and $item.Had -ne $item.Version.version_number) { Say ('  {0} {1}  (already there)' -f (Show-Name $item.Package), $item.Had) }
-            else { Say "$label  (already there)" }
+            elseif ($item.Place -and (Test-Older $item.Version.version_number $item.Had)) {
+                Say ('  {0} {1}  (newer than Thunderstore''s {2}, in {3})' -f (Show-Name $item.Package), $item.Had, $item.Version.version_number, $item.Place.Where)
+            }
+            elseif ($item.Had -and $item.Had -ne $item.Version.version_number) { Say ('  {0} {1}  ({2})' -f (Show-Name $item.Package), $item.Had, $current) }
+            else { Say "$label  ($current)" }
             continue
         }
 
@@ -747,9 +968,10 @@ function Install-Mods([string[]]$Wanted, [bool]$FromGame) {
         elseif ($item.Had) { $what = 'installed again' }
         Say "$label by $($item.Package.owner)  $what" Green
         Say "    $($item.Version.description)"
-        Say "    in $(Get-Places $name)"
+        if ($item.Place) { Say "    in $($item.Place.Where), where it was" }
+        else { Say "    in $(Get-Places $name)" }
         if ($item.Package.is_deprecated) { Say '    Thunderstore marks this mod as deprecated (no longer kept up).' Yellow }
-        Show-Copies $name
+        if (-not $item.Place) { Show-Copies $name }
     }
 
     Say ''
@@ -765,7 +987,7 @@ $Temp = Join-Path ([IO.Path]::GetTempPath()) ('OnTogether-add-mod-' + [Guid]::Ne
 
 try {
     if ($env:OS -ne 'Windows_NT') { throw 'This script is for Windows.' }
-    if (@($List, $Update, $Remove | Where-Object { $_ }).Count -gt 1) { throw 'Use one of -List, -Update and -Remove at a time.' }
+    if (@($List, $Update, $UpdateAll, $Remove | Where-Object { $_ }).Count -gt 1) { throw 'Use one of -List, -Update, -UpdateAll and -Remove at a time.' }
 
     [Net.ServicePointManager]::SecurityProtocol = [Net.ServicePointManager]::SecurityProtocol -bor [Net.SecurityProtocolType]::Tls12
     Add-Type -AssemblyName System.IO.Compression.FileSystem
@@ -775,7 +997,8 @@ try {
     Say ''
 
     $Mods = @($Mods | ForEach-Object { $_ -split '[\s,]+' } | Where-Object { $_ })
-    if ($Mods.Count -eq 0 -and -not ($List -or $Update -or $Remove)) {
+    if ($UpdateAll -and $Mods.Count -gt 0) { throw "-UpdateAll updates every mod in the game, so it takes no mod names (got: $($Mods -join ' '))." }
+    if ($Mods.Count -eq 0 -and -not ($List -or $Update -or $UpdateAll -or $Remove)) {
         Say 'Paste a Thunderstore link (for several, put spaces between them), then press Enter:'
         $typed = ''
         try { $typed = Read-Host } catch { }
@@ -798,10 +1021,14 @@ try {
 
     if ($List) { Show-List }
     elseif ($Remove) { Remove-Mods $Mods }
-    elseif ($Update -and $Mods.Count -eq 0) {
+    elseif ($UpdateAll -or ($Update -and $Mods.Count -eq 0)) {
         $installed = Get-InstalledMods
         $inGame = @($installed | ForEach-Object { $_.FullName })
-        if ($inGame.Count -eq 0) { Say ''; Say 'There are no Thunderstore mods in the game to update.' }
+        if ($UpdateAll) {
+            Find-HandPut $installed
+            $inGame += @($InPlace.Values | ForEach-Object { $_.FullName } | Sort-Object)
+        }
+        if ($inGame.Count -eq 0) { Say ''; Say 'There are no mods in the game that Thunderstore has, so nothing to update.' }
         else { Install-Mods $inGame $true }
     }
     else { Install-Mods $Mods $false }
