@@ -97,6 +97,7 @@
     },
     "LiveSwap": {
       "name": "Live_Swap",
+      "githubOnly": true,
       "description": "Update this set's mods without leaving your session: when your mod manager puts a new version of one in place, click Swap in and it takes over from the old one, no restart. It never downloads anything itself. Only you need it."
     }
   }

@@ -5,7 +5,8 @@
 .DESCRIPTION
     1. Installs r2modman (the mod manager) if it isn't installed yet.
     2. Sets up an r2modman profile for On-Together called "SoapieScripts", with BepInEx
-       and the newest version of every SoapieScripts mod on Thunderstore.
+       and the newest version of every SoapieScripts mod on Thunderstore, plus the ones
+       Thunderstore doesn't take (Live Swap) from the SoapieScripts GitHub releases.
 
     Run it again any time to update the mods. Other mods in the profile, your mod
     settings, and mods you switched off in r2modman are left as they are.
@@ -41,6 +42,14 @@ $GameFolder = 'OnTogetherVirtualCoWorking'   # r2modman's folder name for On-Tog
 $SteamAppId = '3707400'
 $LoaderName = 'BepInEx-BepInExPack'
 $LoaderRoot = 'BepInExPack'                  # the folder in BepInExPack's zip that goes in the profile
+$Releases   = 'https://api.github.com/repos/Nelphei/OnTogetherMods/releases?per_page=100'
+
+# Our mods that only come from GitHub (Thunderstore doesn't allow them): package name -> the
+# start of its release tags (LiveSwap-v0.1.0). Each release carries the same zip a Thunderstore
+# upload would (Team-Mod-1.2.3.zip, made by pack.py), so it installs like any other package.
+$GitHubOnly = [ordered]@{
+    'SoapieScripts-Live_Swap' = 'LiveSwap'
+}
 
 # Where On-Together's install rules (Thunderstore's ecosystem schema, which r2modman follows)
 # put a package's files. All but config get a subfolder per package.
@@ -309,6 +318,8 @@ function Install-Package($Package, $Version, [bool]$Enabled, [string]$Temp) {
         return
     }
 
+    if ($Package.FromGitHub) { Read-Manifest $Package $Version $cache }
+
     foreach ($route in $Routes.Values) {
         $old = Join-Path $ProfileDir (Join-Path $route $name)
         if (Test-Path -LiteralPath $old) { Remove-Item -LiteralPath $old -Recurse -Force }
@@ -326,6 +337,63 @@ function Install-Package($Package, $Version, [bool]$Enabled, [string]$Temp) {
             }
         }
     }
+}
+
+# ---------- Mods from GitHub ----------
+
+function Show-GitHubName([string]$Name) { (($Name -split '-', 2)[1]) -replace '_', ' ' }
+
+# The GitHub-only mods named, each shaped like a Thunderstore package whose one version is its
+# newest release. The description and dependencies come from the zip's manifest.json once it's
+# downloaded (Read-Manifest).
+function Get-GitHubPackages([string[]]$Names) {
+    $found = @()
+    if ($Names.Count -eq 0) { return ,$found }
+    $shown = ($Names | ForEach-Object { Show-GitHubName $_ }) -join ', '
+    Say "Getting $shown from GitHub (Thunderstore doesn't take it)..."
+    try { $releases = Read-Json (Get-Text $Releases) }
+    catch {
+        Say "  Couldn't reach GitHub, so $shown isn't installed or updated this time." Yellow
+        return ,$found
+    }
+    foreach ($name in $Names) {
+        $team, $mod = $name -split '-', 2
+        $best = $null
+        foreach ($release in $releases) {
+            if ($release.draft -or "$($release.tag_name)" -notmatch "^$([regex]::Escape($GitHubOnly[$name]))-v(\d+\.\d+\.\d+)$") { continue }
+            $number = $Matches[1]
+            $asset = @($release.assets) | Where-Object { $_.name -eq "$name-$number.zip" } | Select-Object -First 1
+            if (-not $asset) { continue }
+            if (-not $best -or [version]$number -gt [version]$best.Number) {
+                $best = [pscustomobject]@{ Number = $number; Release = $release; Asset = $asset }
+            }
+        }
+        if (-not $best) { Say "  GitHub has no download of $(Show-GitHubName $name) yet." Yellow; continue }
+        $found += [pscustomobject]@{
+            full_name   = $name
+            name        = $mod
+            owner       = $team
+            package_url = $best.Release.html_url
+            FromGitHub  = $true
+            versions    = @([pscustomobject]@{
+                version_number = $best.Number
+                download_url   = $best.Asset.browser_download_url
+                description    = ''
+                dependencies   = @()
+            })
+        }
+    }
+    return ,$found
+}
+
+# A GitHub download's description and dependencies, from its manifest.json (in the cache).
+function Read-Manifest($Package, $Version, [string]$Folder) {
+    $data = [IO.File]::ReadAllText((Join-Path $Folder 'manifest.json')) | ConvertFrom-Json
+    if ("$($data.name)" -ne $Package.name -or "$($data.version_number)" -ne $Version.version_number) {
+        throw "The GitHub download of $(Show-Name $Package) $($Version.version_number) holds something else ($($data.name) $($data.version_number))."
+    }
+    $Version.description = "$($data.description)"
+    $Version.dependencies = @($data.dependencies | Where-Object { $_ })
 }
 
 # ---------- Main ----------
@@ -397,6 +465,18 @@ try {
         Add-ToPlan $package
     }
 
+    # Then the mods Thunderstore doesn't take (BepInEx, all they need, is in the plan already).
+    $fromGitHub = @()
+    foreach ($name in $GitHubOnly.Keys) {
+        if ($byName.ContainsKey($name)) { continue }   # on Thunderstore after all: installed above
+        if ($skipNames -contains (Simple (Show-GitHubName $name)) -or $skipNames -contains (Simple $name)) {
+            Say "  Leaving out $(Show-GitHubName $name), as asked."
+            continue
+        }
+        $fromGitHub += $name
+    }
+    foreach ($package in (Get-GitHubPackages $fromGitHub)) { $plan[$package.full_name] = $package }
+
     New-Item -ItemType Directory -Force -Path $ProfileDir | Out-Null
     $modsYml = Join-Path $ProfileDir 'mods.yml'
     $entries = Read-ModList $modsYml
@@ -407,6 +487,7 @@ try {
     foreach ($package in $plan.Values) {
         $version = Get-Newest $package
         $label = '  {0} {1}' -f (Show-Name $package), $version.version_number
+        if ($package.FromGitHub) { $label += ' (from GitHub)' }
         $existing = $entries | Where-Object { $_.Name -eq $package.full_name } | Select-Object -First 1
 
         if ($existing -and $existing.Version -eq $version.version_number -and (Test-Installed $package.full_name)) {

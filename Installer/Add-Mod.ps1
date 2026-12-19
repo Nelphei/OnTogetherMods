@@ -34,6 +34,10 @@
       - its download link, or its "Install with Mod Manager" link
       - Team-Mod or Team-Mod-1.2.3  Awe-Dawn
 
+    Live Swap isn't on Thunderstore (they don't allow it), so it comes from the SoapieScripts
+    GitHub releases: Add-Mod SoapieScripts-Live_Swap, or its GitHub release link. -Update and
+    -UpdateAll update it from there too.
+
     -List, -Update and -Remove only deal with mods that came from Thunderstore (a Team-Mod
     folder with the mod's manifest.json in it). Mods put in the game another way are left alone,
     except by -UpdateAll: it finds each one's plugin on Thunderstore (by name, then by the plugin's
@@ -86,6 +90,15 @@ $LoaderFile = 'BepInEx\core\BepInEx.dll'     # there = the game has BepInEx
 $Code       = 0                              # what the script ends with: 0 = fine
 $InPlace    = @{}                            # -UpdateAll: Team-Mod in small letters -> the mod put in by hand (Find-HandPut)
 $Downloaded = @{}                            # Team-Mod-version -> its unzipped folder, so nothing is downloaded twice
+$Releases   = 'https://api.github.com/repos/Nelphei/OnTogetherMods/releases?per_page=100'
+$GitHubReleases = $null                      # GitHub's answer, read once (Get-GitHubPackage)
+
+# Our mods that only come from GitHub (Thunderstore doesn't allow them): package name -> the
+# start of its release tags (LiveSwap-v0.1.0). Each release carries the same zip a Thunderstore
+# upload would (Team-Mod-1.2.3.zip, made by pack.py), so it installs like any other package.
+$GitHubOnly = [ordered]@{
+    'SoapieScripts-Live_Swap' = 'LiveSwap'
+}
 
 # Where On-Together's install rules (Thunderstore's ecosystem schema, which r2modman follows)
 # put a package's files. All but config get a subfolder per package.
@@ -159,6 +172,13 @@ function Read-ModRef([string]$Text) {
     elseif ($t -match "$site/package/download/$part/$part/$part") { $team = $Matches[1]; $name = $Matches[2]; $version = $Matches[3] }
     elseif ($t -match "$site/package/$part/$part(?:/$part)?") { $team = $Matches[1]; $name = $Matches[2]; $version = $Matches[3] }
     elseif ($t -match "^ror2mm://v1/install/[^/]+/$part/$part/$part") { $team = $Matches[1]; $name = $Matches[2]; $version = $Matches[3] }
+    elseif ($t -match '^(?:https?://)?(?:www\.)?github\.com/Nelphei/OnTogetherMods/releases/(?:tag|download)/([A-Za-z]+)-v(\d+\.\d+\.\d+)') {
+        # One of our GitHub releases: only the GitHub-only mods install from there.
+        $prefix = $Matches[1]; $version = $Matches[2]
+        $full = @($GitHubOnly.Keys | Where-Object { $GitHubOnly[$_] -eq $prefix })[0]
+        if (-not $full) { throw "$prefix is on Thunderstore: use its Thunderstore link instead, like https://thunderstore.io/c/$Community/p/SoapieScripts/Photo_Mode/" }
+        $team, $name = $full -split '-', 2
+    }
     elseif ($t -notmatch '[/\\:]') {
         $parts = @($t.Split('-'))
         if ($parts.Count -ge 3 -and $parts[-1] -match '^\d+\.\d+\.\d+$') {
@@ -374,6 +394,70 @@ function Show-Copies([string]$Name) {
             }
         }
     }
+}
+
+# ---------- Mods from GitHub ----------
+
+# A GitHub-only mod ($GitHubOnly), shaped like Thunderstore's answer about a package, with the
+# release asked for (or the newest) as its latest version. Its zip is downloaded here, since its
+# description and the mods it needs are only in the manifest.json inside. Nothing if GitHub has
+# no release of it.
+function Get-GitHubPackage($Ref) {
+    $name = @($GitHubOnly.Keys | Where-Object { $_ -eq "$($Ref.Team)-$($Ref.Name)" })[0]   # spelled our way
+    $team, $mod = $name -split '-', 2
+    if ($null -eq $script:GitHubReleases) {
+        try { $text = Get-Text $Releases }
+        catch {
+            $problem = $_.Exception
+            while ($problem -and -not ($problem -is [Net.WebException])) { $problem = $problem.InnerException }
+            if (-not $problem) { $problem = $_.Exception }
+            throw "Couldn't reach GitHub ($($problem.Message))"
+        }
+        $data = ConvertFrom-Json $text
+        $script:GitHubReleases = @($data)
+    }
+
+    $best = $null
+    foreach ($release in $script:GitHubReleases) {
+        if ($release.draft -or "$($release.tag_name)" -notmatch "^$([regex]::Escape($GitHubOnly[$name]))-v(\d+\.\d+\.\d+)$") { continue }
+        $number = $Matches[1]
+        if ($Ref.Version -and $number -ne $Ref.Version) { continue }
+        $asset = @($release.assets | Where-Object { $_.name -eq "$name-$number.zip" })[0]
+        if (-not $asset) { continue }
+        if (-not $best -or [version]$number -gt [version]$best.Number) {
+            $best = [pscustomobject]@{ Number = $number; Release = $release; Asset = $asset }
+        }
+    }
+    if (-not $best) {
+        if ($Ref.Version) { throw "$($mod -replace '_', ' ') has no version $($Ref.Version) on GitHub." }
+        return $null
+    }
+
+    $version = [pscustomobject]@{
+        version_number = $best.Number
+        download_url   = $best.Asset.browser_download_url
+        description    = ''
+        dependencies   = @()
+    }
+    $package = [pscustomobject]@{
+        full_name          = $name
+        name               = $mod
+        owner              = $team
+        namespace          = $team
+        package_url        = $best.Release.html_url
+        is_deprecated      = $false
+        community_listings = @([pscustomobject]@{ community = $Community })
+        latest             = $version
+        FromGitHub         = $true
+    }
+    $folder = Get-Unzipped ([pscustomobject]@{ Package = $package; Version = $version }) $Temp
+    $manifest = [IO.File]::ReadAllText((Join-Path $folder 'manifest.json')) | ConvertFrom-Json
+    if ("$($manifest.name)" -ne $mod -or "$($manifest.version_number)" -ne $version.version_number) {
+        throw "The GitHub download of $($mod -replace '_', ' ') $($version.version_number) holds something else ($($manifest.name) $($manifest.version_number))."
+    }
+    $version.description = "$($manifest.description)"
+    $version.dependencies = @($manifest.dependencies | Where-Object { $_ })
+    return $package
 }
 
 # ---------- A quick look inside a mod ----------
@@ -599,6 +683,14 @@ function Find-HandPut($Installed) {
         if (-not $byKey.ContainsKey($key)) { $byKey[$key] = @() }
         $byKey[$key] += $package
     }
+    foreach ($name in $GitHubOnly.Keys) {   # ours from GitHub (unzipped from a release, say) are updated from there
+        $team, $mod = $name -split '-', 2
+        $key = Get-Key $mod
+        if (-not $byKey.ContainsKey($key)) { $byKey[$key] = @() }
+        if (@($byKey[$key] | Where-Object { $_.full_name -eq $name }).Count -eq 0) {
+            $byKey[$key] += [pscustomobject]@{ full_name = $name; name = $mod; owner = $team }
+        }
+    }
 
     $missing = @()
     foreach ($dll in $dlls) {
@@ -720,8 +812,14 @@ function Show-List {
     Say ''
     if ($installed.Count -eq 0) { Say 'No mods from Thunderstore.' }
     else {
-        Say "From Thunderstore ($($installed.Count)):"
-        foreach ($mod in $installed) { Say ('  {0} {1}  ({2})' -f ($mod.Name -replace '_', ' '), $mod.Version, $mod.FullName) }
+        $source = 'Thunderstore'
+        if (@($installed | Where-Object { $GitHubOnly.Contains($_.FullName) }).Count -gt 0) { $source = 'Thunderstore and GitHub' }
+        Say "From $source ($($installed.Count)):"
+        foreach ($mod in $installed) {
+            $from = ''
+            if ($GitHubOnly.Contains($mod.FullName)) { $from = ', from GitHub' }
+            Say ('  {0} {1}  ({2}{3})' -f ($mod.Name -replace '_', ' '), $mod.Version, $mod.FullName, $from)
+        }
     }
 
     $plugins = Join-Path $GameDir $Routes.plugins
@@ -810,10 +908,22 @@ function Install-Mods([string[]]$Wanted, [bool]$FromGame) {
     $asked = New-Object System.Collections.ArrayList
     foreach ($text in $Wanted) {
         $ref = Read-ModRef $text
-        $package = Get-Json "$Api/$($ref.Team)/$($ref.Name)/"
+        $github = $GitHubOnly.Contains("$($ref.Team)-$($ref.Name)")
+        $where = 'Thunderstore'
+        if ($github) {
+            $where = 'GitHub'
+            try { $package = Get-GitHubPackage $ref }
+            catch {
+                if (-not $FromGame) { throw }
+                Say "  $($_.Exception.Message), so $($ref.Team)-$($ref.Name) stays as it is." Yellow
+                continue
+            }
+        }
+        else { $package = Get-Json "$Api/$($ref.Team)/$($ref.Name)/" }
         if (-not $package) {
-            if (-not $FromGame) { throw "Thunderstore has no mod called $($ref.Name) by $($ref.Team)." }
-            Say "  $($ref.Team)-$($ref.Name) isn't on Thunderstore (any more), so it stays as it is." Yellow
+            if (-not $FromGame -and $github) { throw "GitHub has no download of $($ref.Name -replace '_', ' ') yet." }
+            if (-not $FromGame) { throw "$where has no mod called $($ref.Name) by $($ref.Team)." }
+            Say "  $($ref.Team)-$($ref.Name) isn't on $where (any more), so it stays as it is." Yellow
             continue
         }
         $key = $package.full_name.ToLowerInvariant()
@@ -825,7 +935,7 @@ function Install-Mods([string[]]$Wanted, [bool]$FromGame) {
         }
 
         $version = $package.latest
-        if ($ref.Version) {
+        if ($ref.Version -and -not $github) {   # Get-GitHubPackage picked the version already
             $version = Get-Json "$Api/$($package.namespace)/$($package.name)/$($ref.Version)/"
             if (-not $version) { throw "$(Show-Name $package) has no version $($ref.Version) on Thunderstore." }
         }
@@ -891,7 +1001,8 @@ function Install-Mods([string[]]$Wanted, [bool]$FromGame) {
 
     if ($todo.Count -gt 0) {
         New-Item -ItemType Directory -Force -Path $Temp | Out-Null
-        Say "Downloading $($todo.Count) from Thunderstore..."
+        $sources = @($todo | ForEach-Object { if ($_.Package.FromGitHub) { 'GitHub' } else { 'Thunderstore' } } | Sort-Object -Unique -Descending)
+        Say "Downloading $($todo.Count) from $($sources -join ' and ')..."
         foreach ($item in $todo) { $item.Unzipped = Get-Unzipped $item $Temp }
     }
 
@@ -966,7 +1077,9 @@ function Install-Mods([string[]]$Wanted, [bool]$FromGame) {
         $what = 'installed'
         if ($item.Had -and $item.Had -ne $item.Version.version_number) { $what = "installed (was $($item.Had))" }
         elseif ($item.Had) { $what = 'installed again' }
-        Say "$label by $($item.Package.owner)  $what" Green
+        $from = ''
+        if ($item.Package.FromGitHub) { $from = ' from GitHub' }
+        Say "$label by $($item.Package.owner)$from  $what" Green
         Say "    $($item.Version.description)"
         if ($item.Place) { Say "    in $($item.Place.Where), where it was" }
         else { Say "    in $(Get-Places $name)" }

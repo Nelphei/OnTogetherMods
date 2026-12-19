@@ -326,8 +326,10 @@ def main(args):
             return 1
 
     print()
-    for path in made:
-        print(f"  {path.relative_to(ROOT)}  ({path.stat().st_size // 1024} KB)")
+    for folder, path in zip(folders, made):
+        note = "  GitHub only: attach it to the mod's GitHub release, never upload it" \
+            if config["mods"][folder].get("githubOnly") else ""
+        print(f"  {path.relative_to(ROOT)}  ({path.stat().st_size // 1024} KB){note}")
     print(f"\n{len(made)} package(s) ready. Upload them at https://thunderstore.io/package/create/ (pick On-Together)")
     return 0
 

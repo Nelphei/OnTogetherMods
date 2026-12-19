@@ -78,7 +78,11 @@ def upload(zip_path, submit):
     data = zip_path.read_bytes()
     with zipfile.ZipFile(zip_path) as package:
         manifest = json.loads(package.read("manifest.json").decode("utf-8-sig"))
-    team = json.loads((ROOT / "Thunderstore" / "mods.json").read_text(encoding="utf-8"))["team"]
+    config = json.loads((ROOT / "Thunderstore" / "mods.json").read_text(encoding="utf-8"))
+    team = config["team"]
+    if any(mod["name"] == manifest["name"] and mod.get("githubOnly") for mod in config["mods"].values()):
+        raise UploadError(f"{manifest['name']} is GitHub only (Thunderstore doesn't allow it): "
+                          "attach the zip to its GitHub release instead")
     auth = token()
     print(f"{team}-{manifest['name']}-{manifest['version_number']} ({len(data) // 1024} KB)")
 

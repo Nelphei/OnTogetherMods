@@ -10,7 +10,7 @@ This is an unofficial fan project, not made or supported by GigaPuff.
 
 ### Windows: all the mods at once
 
-This installs [r2modman](https://github.com/ebkr/r2modmanPlus) (a mod manager) and every mod from [Thunderstore](https://thunderstore.io/c/on-together/), set up in an r2modman profile called **SoapieScripts**. Open PowerShell (press the Windows key, type `powershell`, press Enter), paste this line and press Enter:
+This installs [r2modman](https://github.com/ebkr/r2modmanPlus) (a mod manager) and every mod from [Thunderstore](https://thunderstore.io/c/on-together/), plus [Live Swap](#live-swap) from its release here (Thunderstore doesn't allow it), set up in an r2modman profile called **SoapieScripts**. Open PowerShell (press the Windows key, type `powershell`, press Enter), paste this line and press Enter:
 
 ```
 irm https://raw.githubusercontent.com/Nelphei/OnTogetherMods/master/Installer/Install.ps1 | iex
@@ -22,7 +22,7 @@ Run it again any time to update the mods. Other mods in the profile, your mod se
 
 ### Mac: all the mods at once
 
-This installs [r2modmac](https://github.com/Zard-Studios/r2modmac) (a Mac mod manager) if you don't have it, and saves `SoapieScripts.r2z` in your Downloads folder: a profile file listing every mod from [Thunderstore](https://thunderstore.io/c/on-together/). Open Terminal (press Cmd + Space, type `terminal`, press Enter), paste this line and press Enter:
+This installs [r2modmac](https://github.com/Zard-Studios/r2modmac) (a Mac mod manager) if you don't have it, and saves `SoapieScripts.r2z` in your Downloads folder: a profile file listing every mod from [Thunderstore](https://thunderstore.io/c/on-together/). [Live Swap](#live-swap) isn't in it, since r2modmac only imports mods that are on Thunderstore. Open Terminal (press Cmd + Space, type `terminal`, press Enter), paste this line and press Enter:
 
 ```
 curl -fsSL https://raw.githubusercontent.com/Nelphei/OnTogetherMods/master/Installer/install-mac.sh | bash
@@ -57,6 +57,8 @@ Before it installs anything, it looks inside each mod's code, without running it
 | `Add-Mod -Update` | Gets the newest version of every Thunderstore mod in the game |
 | `Add-Mod -UpdateAll` | The same, plus the mods you put in by hand or unzipped from a download, each updated in the folder it's in |
 | `Add-Mod -Remove SoapieScripts-Photo_Mode` | Takes a mod out (its settings are kept) |
+
+[Live Swap](#live-swap) isn't on Thunderstore, so `Add-Mod SoapieScripts-Live_Swap` (or the link of its release here) gets it from GitHub, and `-Update` and `-UpdateAll` update it from there.
 
 To update every mod in the game at once, download [Update-Mods.cmd](Installer/Update-Mods.cmd) and double-click it (it runs `Add-Mod -UpdateAll`). Mods that Thunderstore doesn't have stay as they are.
 
@@ -109,7 +111,7 @@ The mods haven't been tested on a Mac yet. Mac keyboards use the F keys for brig
 | [Kitty Tarot](#kitty-tarot) | 0.3.1 | Click the moon cat icon | Tarot readings in a window with a deck of pastel cat cards: shuffle, wash and cut the deck, deal or pick your cards and turn them over | Only you |
 | [Room Hop](#room-hop) | 0.1.3 | Click the bunny icon | See the session list and your friends' sessions without leaving yours, hop straight to another one, follow a friend who hops, and keep favourite hosts | Only you |
 | [Pass Notes](#pass-notes) | 0.2.1, pre-release | Click the folded note icon | Private notes between you and one other player, sent straight to them through Steam and not through the game's chat | You and the player you write to |
-| [Live Swap](#live-swap) | 0.1.0, pre-release | Opens by itself when an update arrives, or click the two arrows icon | Install updates to these mods while you play: the new version takes over without restarting the game or leaving your session | Only you |
+| [Live Swap](#live-swap) | 0.1.0, pre-release, GitHub only | Opens by itself when an update arrives, or click the two arrows icon | Install updates to these mods while you play: the new version takes over without restarting the game or leaving your session | Only you |
 
 Every key can be changed in the mod's settings file (see [Settings](#settings)). The game itself uses no F keys. You don't need to remember them: every mod except Network Crash Fix also has an icon in the bottom-right corner of the screen (see [The icon row](#the-icon-row)).
 
@@ -560,6 +562,8 @@ You and the player you write to both need the mod. In the settings file, `NotesF
 > **Pre-release:** swapping works in the game, also while flying your desk and while using Buddy Up, Emote Sync, Desk Swarm and Card Table with a friend. Updating a mod through r2modman while the game runs hasn't been tried yet: r2modman's way of replacing files was only checked outside the game. Not tried on a Mac.
 
 Install updates to the other mods in this set while you play. Normally a mod's new version only starts when you restart the game, which means leaving your session. With Live Swap it takes over on the spot.
+
+**Only here on GitHub:** Thunderstore doesn't allow mods like this one, so it isn't there. The [Windows installer](https://github.com/Nelphei/OnTogetherMods#windows-all-the-mods-at-once) puts it in the SoapieScripts r2modman profile with the other mods (run it again to update Live Swap itself, since r2modman can't), and [Add-Mod](https://github.com/Nelphei/OnTogetherMods#windows-any-mod-without-a-mod-manager) puts it in the game folder: `Add-Mod SoapieScripts-Live_Swap`. Or download it from its [release](https://github.com/Nelphei/OnTogetherMods/releases?q=LiveSwap): `LiveSwap-<version>.zip` unzips into the game folder like the other mods, and in r2modman, `SoapieScripts-Live_Swap-<version>.zip` goes in with **Settings**, **Import local mod**.
 
 - **Update the usual way:** update the mods in your mod manager while the game runs, or unzip a new version over the old one. Live Swap never downloads anything: it only notices when one of these mods' files in the plugins folder changes. A file that's still being copied is left until it's finished, and a broken one is refused, with the old version still running.
 - **Swap in:** a small window opens at the top of the screen, with a row for each mod that has a new version and a **Swap in** button. Click it and the old version is taken out and the new one starts. **Swap all in** does all of them, one after the other. If that mod's window was open, it opens again.
