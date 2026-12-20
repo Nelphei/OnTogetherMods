@@ -134,6 +134,17 @@ namespace NameDesigner
             }
         }
 
+        // You're typing in the main menu's Create Session name box (you clicked into it). The game
+        // never selects that box by itself (MainMenuUIController).
+        public static bool MenuBoxFocused
+        {
+            get
+            {
+                TMP_InputField field = SessionField;
+                return field != null && field.isFocused;
+            }
+        }
+
         // Either box is showing.
         public static bool SessionBoxShowing => MenuBoxShowing || SessionNameLink.BoxShowing;
 

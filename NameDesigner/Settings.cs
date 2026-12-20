@@ -18,7 +18,7 @@ namespace NameDesigner
                 "Opens and closes the Name Designer window.");
 
             OpenWithCreateSession = config.Bind("Display", "OpenWithCreateSession", true,
-                "Open the window on its Session tab by itself while the main menu's Create Session box is showing.");
+                "Open the window on its Session tab by itself when you click into the main menu's Create Session name box.");
             ShowIcon = config.Bind("Display", "ShowIcon", true,
                 "Show a palette icon in the row of mod icons at the bottom-right (in a world). Clicking it opens " +
                 "and closes the window.");

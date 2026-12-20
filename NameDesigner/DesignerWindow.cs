@@ -90,6 +90,7 @@ namespace NameDesigner
         // Opened by Card Designer's "Design name" button: sits beside its window, and closes with it.
         private bool _openedForCard;
         private bool _boxWasShowing;
+        private bool _menuBoxWasFocused;
         private bool _nameLoaded;
         // What the Create Session box held after the window last wrote to it or read it.
         private string _sessionWritten;
@@ -169,6 +170,17 @@ namespace NameDesigner
                     }
                 }
 
+                // On the main menu the window opens when you click into the Create Session name box,
+                // not as soon as the box shows: the box shares its screen with the session list, and
+                // the window has no room beside it there, so it would cover the list's Join buttons.
+                bool focused = Game.MenuBoxFocused;
+                if (focused && !_menuBoxWasFocused && !_open && S.OpenWithCreateSession.Value)
+                {
+                    Open(Tab.Session);
+                    _autoOpened = true;
+                }
+                _menuBoxWasFocused = focused;
+
                 // A click on the icon (Shared/IconBar.cs) from the last OnGUI.
                 bool clicked = _iconClicked;
                 _iconClicked = false;
@@ -220,19 +232,11 @@ namespace NameDesigner
                     ? $"Create Session box at {bounds} (1080p units, screen {PanelStack.Width:0} wide)."
                     : "Create Session box is showing, but its spot on screen wasn't found.");
             }
-            if (_open)
+            // The main menu's box opens the window when you click into it (Update), Session
+            // Manager's with its Design button.
+            if (_open && _tab == Tab.Session)
             {
-                if (_tab == Tab.Session)
-                {
-                    StartSessionSync();
-                }
-            }
-            // Only the main menu's box opens the window by itself. Session Manager's opens it with its
-            // Design button.
-            else if (Game.MenuBoxShowing && S.OpenWithCreateSession.Value)
-            {
-                Open(Tab.Session);
-                _autoOpened = true;
+                StartSessionSync();
             }
         }
 
@@ -744,7 +748,18 @@ namespace NameDesigner
             {
                 SwitchTab(Tab.Session);
             }
-            GUI.Label(row, $"{S.ToggleKey.Value} to close", _keyStyle);
+            // The icon row only shows in a world, and some keyboards need Fn for F4, so the window
+            // can always be closed with the mouse too.
+            const float closeWidth = 28f;
+            if (GUI.Button(new Rect(row.xMax - closeWidth, row.y, closeWidth, row.height), "×", _buttonStyle))
+            {
+                Close();
+            }
+            if (S.ToggleKey.Value != KeyCode.None)
+            {
+                var keyRow = new Rect(row.x, row.y, row.width - closeWidth - 8f, row.height);
+                GUI.Label(keyRow, $"{S.ToggleKey.Value} to close", _keyStyle);
+            }
         }
 
         private void DrawTextRow(Rect row, TabState tab, int limit)

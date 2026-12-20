@@ -1,3 +1,8 @@
+## 0.3.3
+
+- On the main menu, the window no longer opens as soon as you go to the session list, where it sat over the list's **Join** buttons. It opens when you click into the Create Session name box. Tried in the game and works.
+- The window has a **×** button to close it, so it never needs the key (some keyboards need Fn for F4, and the icon row only shows in a world). Tried in the game and works.
+
 ## 0.3.2
 
 - If the mod is started in the middle of a game, it finds the ID card page and the Create Session box that are already there. Nothing changes in normal play. Not tried in the game yet.
